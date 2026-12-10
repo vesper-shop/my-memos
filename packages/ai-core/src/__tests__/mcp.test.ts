@@ -1,9 +1,9 @@
 import type { Tool } from "@modelcontextprotocol/client";
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { McpToolClient } from "../types";
-import { toPiTool } from "../mcp";
+import { connectMcp, toPiTool } from "../mcp";
 
-const schema = { type: "object" as const, properties: { value: { type: "string" } } };
+const schema: Tool["inputSchema"] = { type: "object", properties: { value: { type: "string" } } };
 
 function mcpTool(name: string, readOnlyHint = true): Tool {
   return {
@@ -16,7 +16,7 @@ function mcpTool(name: string, readOnlyHint = true): Tool {
 
 describe("MCP to pi tool adapter", () => {
   it("uses MCP annotations for sequential writes and parallel reads", () => {
-    const client = { callTool: vi.fn() } as McpToolClient;
+    const client: McpToolClient = { callTool: vi.fn() };
     expect(toPiTool(client, mcpTool("create_memo", false)).executionMode).toBe("sequential");
     expect(toPiTool(client, mcpTool("search_memos")).executionMode).toBe("parallel");
   });
@@ -26,7 +26,7 @@ describe("MCP to pi tool adapter", () => {
       content: [{ type: "text", text: "done" }],
       structuredContent: { ok: true },
     });
-    const client = { callTool } as McpToolClient;
+    const client: McpToolClient = { callTool };
     const tool = toPiTool(client, mcpTool("search_memos"));
     const controller = new AbortController();
     const result = await tool.execute("call-1", { value: "x" }, controller.signal);
@@ -39,15 +39,50 @@ describe("MCP to pi tool adapter", () => {
   });
 
   it("turns MCP error results into thrown tool failures", async () => {
-    const client = {
+    const client: McpToolClient = {
       callTool: vi.fn().mockResolvedValue({
         isError: true,
         content: [{ type: "text", text: "not_found: missing" }],
       }),
-    } as McpToolClient;
+    };
     const tool = toPiTool(client, mcpTool("search_memos"));
     await expect(tool.execute("call-1", {}, new AbortController().signal)).rejects.toThrow(
       "not_found: missing",
     );
+  });
+
+  it("maps images, other content and structured-only results", async () => {
+    const client: McpToolClient = {
+      callTool: vi
+        .fn()
+        .mockResolvedValueOnce({
+          content: [
+            { type: "image", data: "AAAA", mimeType: "image/png" },
+            { type: "resource_link", uri: "https://example.test/a", name: "a" },
+          ],
+        })
+        .mockResolvedValueOnce({ content: [], structuredContent: { total: 2 } }),
+    };
+    const tool = toPiTool(client, mcpTool("render"));
+    await expect(tool.execute("1", {}, new AbortController().signal)).resolves.toMatchObject({
+      content: [
+        { type: "image", data: "AAAA", mimeType: "image/png" },
+        { type: "text", text: expect.stringContaining('"uri":"https://example.test/a"') },
+      ],
+    });
+    await expect(tool.execute("2", {}, new AbortController().signal)).resolves.toMatchObject({
+      content: [{ type: "text", text: '{"total":2}' }],
+      details: { total: 2 },
+    });
+  });
+
+  it("closes the client when the server cannot be reached", async () => {
+    await expect(
+      connectMcp({
+        url: "https://mcp.test/api/mcp",
+        headers: { authorization: "Bearer key" },
+        fetch: async () => new Response("down", { status: 503 }),
+      }),
+    ).rejects.toThrow();
   });
 });

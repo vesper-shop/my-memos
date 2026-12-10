@@ -12,6 +12,7 @@
     "./styles/theme.css": "./src/styles/theme.css"
   },
   "scripts": {
+    "test": "vp test --root ../.. packages/ui/src/__tests__",
     "dev": "vp dev",
     "build": "vp build",
     "typecheck": "svelte-check --tsgo --tsconfig ./tsconfig.json"

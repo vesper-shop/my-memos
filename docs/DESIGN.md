@@ -179,6 +179,7 @@ data is absent or the viewer is intentionally anonymous.
 5. **Breathing room** — generous whitespace is a feature, not a gap to fill.
 6. **New hex goes to palette first** — add to `palette.css`, name it, then reference from `tokens.css`.
 7. **No new semantic token without discussion** — one-off dimming uses `color-mix(in srgb, var(--color-foreground) 60%, transparent)`.
+8. **Owner controls stay with the owner** — memo cards render pin, favorite, edit, archive and delete only for the signed-in owner; visitors see tags and Share.
 
 ## Open Graph Images
 

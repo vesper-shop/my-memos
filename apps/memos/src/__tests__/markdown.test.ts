@@ -43,4 +43,11 @@ describe("memo markdown", () => {
     );
     expect(renderMarkdown("`https://x.com`")).toBe("<p><code>https://x.com</code></p>");
   });
+
+  it("renders the same HTML from its bounded cache", () => {
+    const first = renderMarkdown("cached *memo*");
+    for (let i = 0; i < 500; i++) renderMarkdown(`memo ${i}`);
+    expect(renderMarkdown("cached *memo*")).toBe(first);
+    expect(renderMarkdown("- one\n  two")).toBe(renderMarkdown("- one\n  two"));
+  });
 });

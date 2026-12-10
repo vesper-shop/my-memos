@@ -41,13 +41,11 @@
   import {
     createDeleteActions,
     createEditActions,
-    createPinActions,
-    createFavoriteActions,
-    createArchiveActions,
+    createMemoChanges,
   } from "#lib/state/memo-actions.svelte.ts";
   import { apiCreateMemo, apiListMemos } from "#lib/services/memos.ts";
   import { showToast } from "#lib/state/toast.svelte.ts";
-  import { getCaretScreenPosition, updateQuery, groupBy } from "#lib/utils/index.ts";
+  import { updateQuery } from "#lib/utils/index.ts";
   import { createTagAutocomplete } from "#lib/state/tag-autocomplete.svelte.ts";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
   import MarkdownEditor from "#lib/components/MarkdownEditor.svelte";
@@ -103,9 +101,7 @@
 
   const del = createDeleteActions();
   const edit = createEditActions();
-  const pin = createPinActions();
-  const favorite = createFavoriteActions();
-  const arc = createArchiveActions();
+  const changes = createMemoChanges();
 
   const tagNames = $derived(tags.map((t) => t.name));
   const ac = createTagAutocomplete(() => tagNames);
@@ -115,9 +111,10 @@
 
   $effect(() => {
     if (!ac.open || !editorElement) return;
+    const textarea = editorElement;
 
     function update() {
-      const caretPosition = getCaretScreenPosition(editorElement!);
+      const caretPosition = caretScreenPosition(textarea);
       tagMenuPosition = `left:${caretPosition.x}px;top:${caretPosition.y}px`;
     }
 
@@ -291,10 +288,39 @@
     return () => observer.disconnect();
   });
 
+  function caretScreenPosition(textarea: HTMLTextAreaElement): { x: number; y: number } {
+    const mirror = document.createElement("div");
+    const styles = getComputedStyle(textarea);
+    const rect = textarea.getBoundingClientRect();
+
+    mirror.style.cssText = `
+      position:fixed; top:-9999px; left:0; visibility:hidden;
+      width:${rect.width}px; min-height:${rect.height}px;
+      font:${styles.font}; line-height:${styles.lineHeight};
+      padding:${styles.padding}; border:${styles.border};
+      white-space:pre-wrap; word-wrap:break-word;
+      overflow-wrap:break-word; box-sizing:${styles.boxSizing};
+      letter-spacing:${styles.letterSpacing};
+    `;
+
+    mirror.textContent = textarea.value.slice(0, textarea.selectionEnd);
+
+    const marker = document.createElement("span");
+    marker.textContent = "|";
+    mirror.appendChild(marker);
+
+    document.body.appendChild(mirror);
+    const x = rect.left + marker.offsetLeft - textarea.scrollLeft;
+    const y = rect.top + marker.offsetTop - textarea.scrollTop + parseFloat(styles.lineHeight);
+    document.body.removeChild(mirror);
+
+    return { x, y };
+  }
+
   function groupByDay(items: Memo[]) {
-    return [...groupBy(items, (m) => format(new Date(m.createdAt), "yyyy-MM-dd")).entries()].sort(
-      (a, b) => b[0].localeCompare(a[0]),
-    );
+    return [
+      ...Map.groupBy(items, (m) => format(new Date(m.createdAt), "yyyy-MM-dd")).entries(),
+    ].sort((a, b) => b[0].localeCompare(a[0]));
   }
 
   function dayLabel(iso: string) {
@@ -624,65 +650,63 @@
                       <Check size={12} />{edit.isUpdating ? "Saving..." : "Save"}
                     </Button>
                   {:else}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      class="gap-1.5 font-normal {memo.pinned
-                        ? 'text-accent'
-                        : 'text-muted-foreground'} max-sm:px-2"
-                      disabled={pin.pinningId === memo.id}
-                      onclick={() => pin.toggle(memo)}
-                      aria-label={memo.pinned ? "Unpin memo" : "Pin memo"}
-                      title={memo.pinned ? "Unpin memo" : "Pin memo"}
-                    >
-                      <Star size={12} fill={memo.pinned ? "currentColor" : "none"} />
-                      <span class="hidden sm:inline">{memo.pinned ? "Unpin" : "Pin"}</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      class="gap-1.5 font-normal {memo.favorite
-                        ? 'text-accent'
-                        : 'text-muted-foreground'} max-sm:px-2"
-                      disabled={favorite.favoritingId === memo.id}
-                      onclick={() => favorite.toggle(memo)}
-                      aria-label={memo.favorite ? "Unfavorite memo" : "Favorite memo"}
-                      title={memo.favorite ? "Unfavorite memo" : "Favorite memo"}
-                    >
-                      <Heart size={12} fill={memo.favorite ? "currentColor" : "none"} />
-                      <span class="hidden sm:inline"
-                        >{memo.favorite ? "Unfavorite" : "Favorite"}</span
+                    {#if page.data.user}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="gap-1.5 font-normal {memo.pinned
+                          ? 'text-accent'
+                          : 'text-muted-foreground'} max-sm:px-2"
+                        disabled={changes.isPending(memo.id, "pin")}
+                        onclick={() => changes.togglePin(memo)}
+                        aria-label={memo.pinned ? "Unpin memo" : "Pin memo"}
+                        title={memo.pinned ? "Unpin memo" : "Pin memo"}
                       >
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
-                      onclick={() => edit.start(memo)}
-                      aria-label="Edit memo"
-                      title="Edit memo"
-                    >
-                      <Pencil size={12} /><span class="hidden sm:inline">Edit</span>
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
-                      disabled={arc.archivingId === memo.id}
-                      onclick={() => {
-                        if (!page.data.user) {
-                          showToast("error", "Please sign in to archive memos");
-                          return;
-                        }
-                        arc.archive(memo.id);
-                      }}
-                      aria-label="Archive memo"
-                      title="Archive memo"
-                    >
-                      <Archive size={12} /><span class="hidden sm:inline"
-                        >{arc.archivingId === memo.id ? "Archiving..." : "Archive"}</span
+                        <Star size={12} fill={memo.pinned ? "currentColor" : "none"} />
+                        <span class="hidden sm:inline">{memo.pinned ? "Unpin" : "Pin"}</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="gap-1.5 font-normal {memo.favorite
+                          ? 'text-accent'
+                          : 'text-muted-foreground'} max-sm:px-2"
+                        disabled={changes.isPending(memo.id, "favorite")}
+                        onclick={() => changes.toggleFavorite(memo)}
+                        aria-label={memo.favorite ? "Unfavorite memo" : "Favorite memo"}
+                        title={memo.favorite ? "Unfavorite memo" : "Favorite memo"}
                       >
-                    </Button>
+                        <Heart size={12} fill={memo.favorite ? "currentColor" : "none"} />
+                        <span class="hidden sm:inline"
+                          >{memo.favorite ? "Unfavorite" : "Favorite"}</span
+                        >
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
+                        onclick={() => edit.start(memo)}
+                        aria-label="Edit memo"
+                        title="Edit memo"
+                      >
+                        <Pencil size={12} /><span class="hidden sm:inline">Edit</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
+                        disabled={changes.isPending(memo.id, "archive")}
+                        onclick={() => changes.archive(memo.id)}
+                        aria-label="Archive memo"
+                        title="Archive memo"
+                      >
+                        <Archive size={12} /><span class="hidden sm:inline"
+                          >{changes.isPending(memo.id, "archive")
+                            ? "Archiving..."
+                            : "Archive"}</span
+                        >
+                      </Button>
+                    {/if}
                     <Button
                       variant="ghost"
                       size="sm"
@@ -707,16 +731,18 @@
                         >{memo.visibility === "public" ? "Share" : "Copy link"}</span
                       >
                     </Button>
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      class="gap-1.5 font-normal ml-auto max-sm:px-2"
-                      onclick={() => del.request(memo.id)}
-                      aria-label="Delete memo"
-                      title="Delete memo"
-                    >
-                      <Trash2 size={12} /><span class="hidden sm:inline">Delete</span>
-                    </Button>
+                    {#if page.data.user}
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        class="gap-1.5 font-normal ml-auto max-sm:px-2"
+                        onclick={() => del.request(memo.id)}
+                        aria-label="Delete memo"
+                        title="Delete memo"
+                      >
+                        <Trash2 size={12} /><span class="hidden sm:inline">Delete</span>
+                      </Button>
+                    {/if}
                   {/if}
                 </div>
               </div>

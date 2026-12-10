@@ -1,7 +1,7 @@
 <script lang="ts">
   import { MoveUpRight } from "@lucide/svelte";
   import { readMemoSearchResult } from "#lib/chat/memo-search.ts";
-  import { stripHashtags } from "#lib/utils/index.ts";
+  import { stripHashtags } from "#lib/utils/tags.ts";
 
   let { output }: { output: unknown } = $props();
 

@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from "vite-plus";
 import tailwindcss from "@tailwindcss/vite";
 import { sveltekit } from "@sveltejs/kit/vite";
 import { voidPlugin } from "void";
+import { fileURLToPath } from "node:url";
 
 function cloudflareWorkersShim(): Plugin {
   const voidExternal = /^cloudflare:/.source;
@@ -41,6 +42,19 @@ export default defineConfig(({ command, mode }) => ({
     cloudflareWorkersShim(),
   ],
   server: { allowedHosts: true },
+  test: {
+    alias: {
+      "cloudflare:workers": fileURLToPath(
+        new URL("src/__tests__/fixtures/cloudflare.ts", import.meta.url),
+      ),
+      "#env": fileURLToPath(new URL("src/__tests__/fixtures/env.ts", import.meta.url)),
+    },
+    coverage: {
+      include: ["src/**/*.ts"],
+      exclude: ["**/*.d.ts", "**/__tests__/**"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
   build: { rolldownOptions: { external: [/\.wasm$/] } },
   ssr: {
     target: "webworker",

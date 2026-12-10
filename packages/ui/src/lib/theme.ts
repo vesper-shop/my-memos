@@ -1,4 +1,8 @@
-export function applyTheme(dark: boolean, button?: HTMLElement | null, duration = 500) {
+export function applyTheme(
+  dark: boolean,
+  button: Pick<HTMLElement, "getBoundingClientRect"> | null = null,
+  duration = 500,
+) {
   const root = document.documentElement;
 
   if (!button || typeof document.startViewTransition !== "function") {

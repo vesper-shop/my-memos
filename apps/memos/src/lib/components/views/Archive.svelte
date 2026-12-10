@@ -1,6 +1,6 @@
 <script lang="ts">
   import { isSameDay, format } from "date-fns";
-  import { updateQuery, groupBy } from "#lib/utils/index.ts";
+  import { updateQuery } from "#lib/utils/index.ts";
   import { untrack } from "svelte";
   import {
     Button,
@@ -13,7 +13,7 @@
   } from "@my-memos/ui";
   import { RotateCcw, Trash2, Lock } from "@lucide/svelte";
   import type { Memo } from "#lib/types.ts";
-  import { createDeleteActions, createRestoreActions } from "#lib/state/memo-actions.svelte.ts";
+  import { createDeleteActions, createMemoChanges } from "#lib/state/memo-actions.svelte.ts";
   import { showToast } from "#lib/state/toast.svelte.ts";
   import { apiListMemos } from "#lib/services/memos.ts";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
@@ -35,7 +35,7 @@
   }: Props = $props();
 
   const del = createDeleteActions();
-  const res = createRestoreActions();
+  const changes = createMemoChanges();
 
   let allMemos = $state(untrack(() => initialMemos));
   let cursor = $state(untrack(() => initialCursor));
@@ -99,7 +99,7 @@
 
   function groupByMonth(items: Memo[]) {
     return [
-      ...groupBy(items, (m) => new Date(m.createdAt).toISOString().slice(0, 7)).entries(),
+      ...Map.groupBy(items, (m) => new Date(m.createdAt).toISOString().slice(0, 7)).entries(),
     ].sort((a, b) => b[0].localeCompare(a[0]));
   }
 
@@ -199,11 +199,11 @@
                     variant="outline"
                     size="sm"
                     class="gap-1.5 font-normal text-muted-foreground"
-                    disabled={res.restoringId === memo.id}
-                    onclick={() => res.restore(memo.id)}
+                    disabled={changes.isPending(memo.id, "restore")}
+                    onclick={() => changes.restore(memo.id)}
                   >
                     <RotateCcw size={12} />
-                    {res.restoringId === memo.id ? "Restoring..." : "Restore"}
+                    {changes.isPending(memo.id, "restore") ? "Restoring..." : "Restore"}
                   </Button>
                   <Button
                     variant="destructive"

@@ -43,7 +43,7 @@ describe("memo edit actions", () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(Response.json({ memo: firstMemo }))
       .mockResolvedValueOnce(Response.json({ memo: secondMemo }));
-    apiUpdateMemo.mockResolvedValue(undefined);
+    apiUpdateMemo.mockImplementation(async () => {});
 
     const edit = createEditActions();
     await edit.start(firstMemo);

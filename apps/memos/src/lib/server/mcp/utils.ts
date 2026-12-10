@@ -102,7 +102,7 @@ export async function readLimitedText(
 export function cleanMarkdown(markdown: string) {
   const clean = markdown
     .replace(/\n{3,}/g, "\n\n")
-    .replace(/^\s+|\s+$/gm, "")
+    .replace(/^[ \t]+|[ \t]+$/gm, "")
     .trim();
   return clean.length > 12_000
     ? `${clean.slice(0, 12_000)}\n\n[...truncated, total ${clean.length} chars]`

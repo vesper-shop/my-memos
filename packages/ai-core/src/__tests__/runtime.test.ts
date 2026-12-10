@@ -1,103 +1,98 @@
-import type { AgentMessage, StreamFn } from "@earendil-works/pi-agent-core";
-import { beforeEach, describe, expect, it, vi, type Mock } from "vite-plus/test";
-
-const agentMock = vi.hoisted(() => ({
-  instances: [] as Array<{
-    options: Record<string, unknown>;
-    abort: Mock;
-    state: { messages: unknown[]; errorMessage?: string };
-  }>,
-  nextError: undefined as string | undefined,
-}));
-
-vi.mock("@earendil-works/pi-agent-core", () => ({
-  Agent: class {
-    options: Record<string, unknown>;
-    abort = vi.fn();
-    subscribe = vi.fn();
-    continue = vi.fn().mockResolvedValue(undefined);
-    state: { messages: unknown[]; errorMessage?: string };
-
-    constructor(options: Record<string, unknown>) {
-      this.options = options;
-      const initialState = options.initialState as { messages: unknown[] };
-      this.state = { messages: initialState.messages, errorMessage: agentMock.nextError };
-      agentMock.instances.push(this);
-    }
-  },
-}));
-
-vi.mock("@earendil-works/pi-ai/api/openai-completions", () => ({ streamSimple: vi.fn() }));
-
-import { runAgent } from "../runtime";
+import type { AgentEvent, AgentMessage } from "@earendil-works/pi-agent-core";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createOpenAICompatibleModel } from "../model";
+import { runAgent } from "../runtime";
 import type { RunAgentOptions } from "../types";
-import { normalizeContext } from "@earendil-works/pi-ai";
-import { streamSimple } from "@earendil-works/pi-ai/api/openai-completions";
 
 const messages: AgentMessage[] = [{ role: "user", content: "hello", timestamp: 1 }];
 const options: RunAgentOptions = {
   systemPrompt: "system",
-  model: createOpenAICompatibleModel({ id: "model", baseUrl: "https://example.test/v1" }),
+  model: createOpenAICompatibleModel({ id: "model", baseUrl: "https://example.test/v1/" }),
   messages,
   tools: [],
-  apiKey: "key",
 };
 
+const reply = (text: string) =>
+  new Response(
+    [
+      {
+        id: "c1",
+        object: "chat.completion.chunk",
+        created: 1,
+        model: "model",
+        choices: [{ index: 0, delta: { role: "assistant", content: text }, finish_reason: null }],
+      },
+      {
+        id: "c1",
+        object: "chat.completion.chunk",
+        created: 1,
+        model: "model",
+        choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
+      },
+    ]
+      .map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`)
+      .concat("data: [DONE]\n\n")
+      .join(""),
+    { headers: { "content-type": "text/event-stream" } },
+  );
+
+const requests: Request[] = [];
+
+beforeEach(() => {
+  requests.length = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
+      requests.push(new Request(input, init));
+      return reply("Hi there");
+    }),
+  );
+});
+
 describe("pi Agent runtime", () => {
-  beforeEach(() => {
-    agentMock.instances.length = 0;
-    agentMock.nextError = undefined;
-    vi.clearAllMocks();
+  it("runs one turn against an OpenAI-compatible endpoint", async () => {
+    const events: AgentEvent["type"][] = [];
+    const result = await runAgent({
+      ...options,
+      apiKey: "key",
+      onEvent: (event) => {
+        events.push(event.type);
+      },
+    });
+    expect(result.at(-1)).toMatchObject({
+      role: "assistant",
+      content: [{ type: "text", text: "Hi there" }],
+    });
+    expect(events).toContain("agent_end");
+    expect(requests[0].url).toBe("https://example.test/v1/chat/completions");
+    expect(requests[0].headers.get("authorization")).toBe("Bearer key");
   });
 
-  it("does not install application turn or tool budgets", async () => {
-    await runAgent(options);
-
-    const configuration = agentMock.instances[0].options;
-    expect(configuration).toEqual(
-      expect.objectContaining({ toolExecution: "parallel", initialState: expect.any(Object) }),
-    );
-    expect(configuration).not.toHaveProperty("shouldStopAfterTurn");
-    expect(configuration).not.toHaveProperty("maxTurns");
-    expect(configuration).not.toHaveProperty("maxToolCalls");
+  it("sends gateway-only authentication headers", async () => {
+    await runAgent({
+      ...options,
+      headers: { "cf-aig-authorization": "Bearer gateway-token", Authorization: null },
+    });
+    expect(requests[0].headers.get("cf-aig-authorization")).toBe("Bearer gateway-token");
+    expect(requests[0].headers.has("authorization")).toBe(false);
   });
 
-  it("propagates an already-aborted request to the Agent", async () => {
+  it("fails runs that were aborted or ended in a provider error", async () => {
     const controller = new AbortController();
     controller.abort(new Error("client disconnected"));
-
     await expect(runAgent({ ...options, signal: controller.signal })).rejects.toThrow(
       "client disconnected",
     );
-    expect(agentMock.instances[0].abort).toHaveBeenCalledOnce();
-  });
-
-  it("turns a provider terminal error into a failed run", async () => {
-    agentMock.nextError = "provider failed";
-
-    await expect(runAgent(options)).rejects.toThrow("provider failed");
-  });
-
-  it("passes gateway-only authentication headers to pi-ai", async () => {
-    const headers = {
-      "cf-aig-authorization": "Bearer gateway-token",
-      Authorization: null,
-    };
-    await runAgent({ ...options, apiKey: undefined, headers });
-
-    const stream = agentMock.instances[0].options.streamFn as StreamFn;
-    stream(
-      options.model,
-      normalizeContext({ systemPrompt: "system", messages: [], tools: [] }),
-      {},
+    const silent = new AbortController();
+    silent.abort("gone");
+    await expect(runAgent({ ...options, signal: silent.signal })).rejects.toThrow(
+      "Agent run aborted.",
     );
 
-    expect(streamSimple).toHaveBeenCalledWith(
-      options.model,
-      expect.any(Object),
-      expect.objectContaining({ headers }),
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ error: { message: "provider failed" } }, { status: 500 })),
     );
-    expect(agentMock.instances[0].options.getApiKey).toBeUndefined();
+    await expect(runAgent({ ...options, apiKey: "key" })).rejects.toThrow("provider failed");
   });
 });

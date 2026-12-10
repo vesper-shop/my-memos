@@ -2,11 +2,11 @@ import { z } from "zod";
 import type { AppEnv } from "#lib/server/types.ts";
 import { vesperFetch } from "#lib/server/vesper.ts";
 import type { Memo, TagCount } from "#lib/types.ts";
-import { invalidateMemoOgCache } from "./cache";
+import { deleteMemoOgImagesKv } from "#lib/server/og/cache.ts";
+import { extractTags } from "#lib/utils/tags.ts";
 import { countTags, filterAgentMemos, findMemo, forgetMemos, loadMemos } from "./repository";
 import type { AgentMemoFilters, AgentMemoResult, CreateMemoInput, UpdateMemoInput } from "./types";
 import { MemoError } from "./types";
-import { normalizeTags } from "./utils";
 
 const createdSchema = z.object({ id: z.string() });
 
@@ -34,7 +34,7 @@ const bodyOf = (content: string) => {
 };
 
 export async function createMemo(env: AppEnv, input: CreateMemoInput): Promise<Memo> {
-  const tags = input.tags.length ? input.tags : normalizeTags(input.content);
+  const tags = input.tags.length ? input.tags : extractTags(input.content);
   const response = await vesperFetch(env, "/api/entries", {
     method: "POST",
     body: JSON.stringify({
@@ -55,10 +55,10 @@ export async function updateMemo(env: AppEnv, id: string, input: UpdateMemoInput
   const existing = await findMemo(env, id);
   if (!existing) throw new MemoError("not_found", `Memo not found: ${id}`);
   if (input.content !== null || input.tags !== null)
-    await invalidateMemoOgCache(env.MEMOS_CACHE, id);
+    await deleteMemoOgImagesKv(env.MEMOS_CACHE, id);
   const writtenTags =
     input.content !== null && (input.tags === null || input.tags.length === 0)
-      ? normalizeTags(input.content)
+      ? extractTags(input.content)
       : input.tags;
   await vesperFetch(env, `/api/entries/${id}`, {
     method: "PATCH",
@@ -79,7 +79,7 @@ export async function updateMemo(env: AppEnv, id: string, input: UpdateMemoInput
 
 export async function deleteMemo(env: AppEnv, id: string): Promise<void> {
   if (!(await findMemo(env, id))) throw new MemoError("not_found", `Memo not found: ${id}`);
-  await invalidateMemoOgCache(env.MEMOS_CACHE, id);
+  await deleteMemoOgImagesKv(env.MEMOS_CACHE, id);
   await vesperFetch(env, `/api/entries/${id}`, { method: "DELETE" });
   await forgetMemos(env);
 }

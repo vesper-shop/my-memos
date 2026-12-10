@@ -4,13 +4,14 @@ import type {
   ChatEvent,
   ChatMessage,
   ChatStatus,
+  ToolPart,
   UserChatMessage,
 } from "./types";
 
 export class Chat {
   messages = $state<ChatMessage[]>([]);
   status = $state<ChatStatus>("ready");
-  error = $state<Error>();
+  error = $state<Error | null>(null);
 
   async sendMessage(text: string) {
     if (this.status === "submitted" || this.status === "streaming" || !text.trim()) return;
@@ -21,7 +22,7 @@ export class Chat {
       parts: [{ type: "text", text }],
     };
     this.messages.push(user);
-    this.error = undefined;
+    this.error = null;
     this.status = "submitted";
 
     try {
@@ -39,15 +40,14 @@ export class Chat {
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       let finished = false;
-      let assistant: AssistantChatMessage | undefined;
+      let assistant: AssistantChatMessage | null = null;
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        buffer += value;
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
+        const lines = (buffer + value).split("\n");
+        buffer = lines[lines.length - 1];
 
-        for (const line of lines) {
+        for (const line of lines.slice(0, -1)) {
           if (!line) continue;
           const event = parseChatEvent(line);
           finished ||= event.type === "finish";
@@ -67,7 +67,7 @@ export class Chat {
     }
   }
 
-  #apply(message: AssistantChatMessage | undefined, event: ChatEvent) {
+  #apply(message: AssistantChatMessage | null, event: ChatEvent) {
     if (event.type === "error") throw new Error(event.message);
     if (event.type === "assistant-step") {
       if (message) {
@@ -86,18 +86,17 @@ export class Chat {
     }
     if (event.type === "finish") return message;
     if (!message) throw new Error("Chat event arrived before an assistant message started.");
-    const parts = message.steps.at(-1)?.parts;
-    if (!parts) throw new Error("Chat event arrived before an assistant step started.");
+    const { parts } = message.steps[message.steps.length - 1];
     if (event.type === "text-delta") {
-      const last = parts.at(-1);
-      if (last?.type === "text") last.text += event.delta;
+      const last = parts[parts.length - 1];
+      if (last && last.type === "text") last.text += event.delta;
       else parts.push({ type: "text", text: event.delta });
     }
     if (event.type === "tool-input") {
       const current = parts.find(
-        (part) => part.type === "tool" && part.toolCallId === event.toolCallId,
+        (part): part is ToolPart => part.type === "tool" && part.toolCallId === event.toolCallId,
       );
-      if (current?.type === "tool" && current.state === "input-available") {
+      if (current && current.state === "input-available") {
         current.toolName = event.toolName;
         current.input = event.input;
         return message;
@@ -114,8 +113,9 @@ export class Chat {
       const index = parts.findIndex(
         (part) => part.type === "tool" && part.toolCallId === event.toolCallId,
       );
+      if (index === -1) return message;
       const current = parts[index];
-      if (!current || current.type !== "tool") return message;
+      if (current.type !== "tool") return message;
       parts[index] =
         event.type === "tool-output"
           ? { ...current, state: "output-available", output: event.output }

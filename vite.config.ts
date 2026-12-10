@@ -6,7 +6,12 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["packages/**/__tests__/*.test.ts", "apps/memos/src/__tests__/*.test.ts"],
+    include: ["packages/**/__tests__/*.test.ts"],
+    coverage: {
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["**/*.d.ts", "**/__tests__/**"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
   lint: {
     ignorePatterns: ["CLAUDE.md", "dist/**", "apps/memos/.svelte-kit/**", "**/.svelte-check/**"],

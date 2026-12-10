@@ -59,7 +59,7 @@ function dirToArray(dir: DirNode, stripExt: boolean): TreeNode[] {
 
   for (const child of dir.children.values()) {
     if (child.kind === "folder") {
-      const children = dirToArray(child as DirNode, stripExt);
+      const children = dirToArray(child, stripExt);
       folders.push({
         name: child.name,
         path: child.path,
@@ -120,9 +120,9 @@ export function buildTree(paths: string[], options: BuildTreeOptions = {}): Tree
           current.children.set(segment, folder);
         } else if (folder.kind === "file") {
           // A file already exists at this segment — skip the conflicting folder.
-          continue;
+          break;
         }
-        current = folder as DirNode;
+        current = folder;
       }
     }
   }

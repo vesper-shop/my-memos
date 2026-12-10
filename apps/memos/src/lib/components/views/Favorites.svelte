@@ -4,10 +4,10 @@
   import { Button } from "@my-memos/ui";
   import { Heart, Lock } from "@lucide/svelte";
   import type { Memo } from "#lib/types.ts";
-  import { createFavoriteActions } from "#lib/state/memo-actions.svelte.ts";
+  import { createMemoChanges } from "#lib/state/memo-actions.svelte.ts";
   import { apiListMemos } from "#lib/services/memos.ts";
   import { showToast } from "#lib/state/toast.svelte.ts";
-  import { groupBy, updateQuery } from "#lib/utils/index.ts";
+  import { updateQuery } from "#lib/utils/index.ts";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
   import XImportForm from "#lib/components/XImportForm.svelte";
   import Masthead from "#lib/components/layout/Masthead.svelte";
@@ -26,7 +26,7 @@
     selectedDate,
   }: Props = $props();
 
-  const favorite = createFavoriteActions();
+  const changes = createMemoChanges();
   let allMemos = $state(untrack(() => initialMemos));
   let cursor = $state(untrack(() => initialCursor));
   let loadingMore = $state(false);
@@ -87,7 +87,9 @@
   );
   const grouped = $derived(
     [
-      ...groupBy(filtered, (memo) => new Date(memo.createdAt).toISOString().slice(0, 7)).entries(),
+      ...Map.groupBy(filtered, (memo) =>
+        new Date(memo.createdAt).toISOString().slice(0, 7),
+      ).entries(),
     ].sort((a, b) => b[0].localeCompare(a[0])),
   );
 
@@ -177,11 +179,11 @@
                     variant="outline"
                     size="sm"
                     class="gap-1.5 font-normal text-muted-foreground"
-                    disabled={favorite.favoritingId === memo.id}
-                    onclick={() => favorite.toggle(memo)}
+                    disabled={changes.isPending(memo.id, "favorite")}
+                    onclick={() => changes.toggleFavorite(memo)}
                   >
                     <Heart size={12} fill="currentColor" />
-                    {favorite.favoritingId === memo.id ? "Removing..." : "Unfavorite"}
+                    {changes.isPending(memo.id, "favorite") ? "Removing..." : "Unfavorite"}
                   </Button>
                 </div>
               </div>

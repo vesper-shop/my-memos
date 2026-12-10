@@ -1,5 +1,10 @@
 import { invalidateAll } from "$app/navigation";
-import { apiDeleteMemo, apiUpdateMemo, memoSchema } from "#lib/services/memos.ts";
+import {
+  apiDeleteMemo,
+  apiUpdateMemo,
+  memoSchema,
+  type MemoUpdateInput,
+} from "#lib/services/memos.ts";
 import { showToast } from "#lib/state/toast.svelte.ts";
 import type { Memo, MemoVisibility } from "#lib/types.ts";
 import { z } from "zod";
@@ -116,8 +121,12 @@ export function createDeleteActions() {
         await invalidateAll();
         showToast("success", "Memo deleted");
       })
-      .catch((err: unknown) => {
-        showToast("error", "Failed to delete memo", err instanceof Error ? err.message : undefined);
+      .catch((error) => {
+        showToast(
+          "error",
+          "Failed to delete memo",
+          error instanceof Error ? error.message : String(error),
+        );
         showDeleteDialog = false;
       })
       .finally(() => {
@@ -144,121 +153,55 @@ export function createDeleteActions() {
   };
 }
 
-export function createPinActions() {
-  let pinningId = $state<string | null>(null);
+type MemoChange = "pin" | "favorite" | "archive" | "restore";
 
-  function toggle(memo: Memo) {
-    if (pinningId) return;
-    pinningId = memo.id;
-    const willPin = !memo.pinned;
-    apiUpdateMemo(memo.id, { pinned: willPin })
+export function createMemoChanges() {
+  let pending = $state<{ id: string; change: MemoChange } | null>(null);
+
+  function apply(
+    id: string,
+    change: MemoChange,
+    input: MemoUpdateInput,
+    success: string,
+    failure: string,
+  ) {
+    if (pending) return;
+    pending = { id, change };
+    apiUpdateMemo(id, input)
       .then(async () => {
         await invalidateAll();
-        showToast("success", willPin ? "Memo pinned" : "Memo unpinned");
+        showToast("success", success);
       })
-      .catch((err: unknown) => {
-        showToast("error", "Failed to update memo", err instanceof Error ? err.message : undefined);
+      .catch((error) => {
+        showToast("error", failure, error instanceof Error ? error.message : String(error));
       })
       .finally(() => {
-        pinningId = null;
+        pending = null;
       });
   }
 
   return {
-    get pinningId() {
-      return pinningId;
-    },
-    toggle,
-  };
-}
-
-export function createFavoriteActions() {
-  let favoritingId = $state<string | null>(null);
-
-  function toggle(memo: Memo) {
-    if (favoritingId) return;
-    favoritingId = memo.id;
-    const willFavorite = !memo.favorite;
-    apiUpdateMemo(memo.id, { favorite: willFavorite })
-      .then(
-        async () => {
-          await invalidateAll();
-          showToast("success", willFavorite ? "Memo added to favorites" : "Memo unfavorited");
-        },
-        () => {
-          showToast("error", "Failed to update memo");
-        },
-      )
-      .finally(() => {
-        favoritingId = null;
-      });
-  }
-
-  return {
-    get favoritingId() {
-      return favoritingId;
-    },
-    toggle,
-  };
-}
-
-export function createArchiveActions() {
-  let archivingId = $state<string | null>(null);
-
-  function archive(id: string) {
-    if (archivingId) return;
-    archivingId = id;
-    apiUpdateMemo(id, { archived: true })
-      .then(async () => {
-        await invalidateAll();
-        showToast("success", "Memo archived");
-      })
-      .catch((err: unknown) => {
-        showToast(
-          "error",
-          "Failed to archive memo",
-          err instanceof Error ? err.message : undefined,
-        );
-      })
-      .finally(() => {
-        archivingId = null;
-      });
-  }
-
-  return {
-    get archivingId() {
-      return archivingId;
-    },
-    archive,
-  };
-}
-
-export function createRestoreActions() {
-  let restoringId = $state<string | null>(null);
-
-  function restore(id: string) {
-    restoringId = id;
-    apiUpdateMemo(id, { archived: false })
-      .then(async () => {
-        await invalidateAll();
-        showToast("success", "Memo restored");
-      })
-      .catch((err: unknown) => {
-        showToast(
-          "error",
-          "Failed to restore memo",
-          err instanceof Error ? err.message : undefined,
-        );
-      })
-      .finally(() => {
-        restoringId = null;
-      });
-  }
-
-  return {
-    get restoringId() {
-      return restoringId;
-    },
-    restore,
+    isPending: (id: string, change: MemoChange) =>
+      pending !== null && pending.id === id && pending.change === change,
+    togglePin: (memo: Memo) =>
+      apply(
+        memo.id,
+        "pin",
+        { pinned: !memo.pinned },
+        memo.pinned ? "Memo unpinned" : "Memo pinned",
+        "Failed to update memo",
+      ),
+    toggleFavorite: (memo: Memo) =>
+      apply(
+        memo.id,
+        "favorite",
+        { favorite: !memo.favorite },
+        memo.favorite ? "Memo unfavorited" : "Memo added to favorites",
+        "Failed to update memo",
+      ),
+    archive: (id: string) =>
+      apply(id, "archive", { archived: true }, "Memo archived", "Failed to archive memo"),
+    restore: (id: string) =>
+      apply(id, "restore", { archived: false }, "Memo restored", "Failed to restore memo"),
   };
 }

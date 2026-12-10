@@ -31,7 +31,7 @@ export function createTagAutocomplete(getTagNames: () => string[]) {
     }
   }
 
-  function onKeydown(e: KeyboardEvent): string | null {
+  function onKeydown(e: Pick<KeyboardEvent, "key" | "preventDefault">): string | null {
     if (!open || suggestions.length === 0) return null;
     if (e.key === "Tab") {
       e.preventDefault();

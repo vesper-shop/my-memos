@@ -49,7 +49,12 @@ function safeDestination(destination: string, allowMailto: boolean): boolean {
   return scheme === "http" || scheme === "https" || (allowMailto && scheme === "mailto");
 }
 
+const LIST_ITEM_RE = /^[\s>]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]|$)/m;
+const RENDERED_LIMIT = 500;
+const rendered = new Map<string, string>();
+
 function separateListContinuations(source: string): string {
+  if (!LIST_ITEM_RE.test(source)) return source;
   const insertions: number[] = [];
   let separated = false;
 
@@ -129,10 +134,15 @@ function normalize(node: Nodes, linked: boolean) {
 }
 
 export function renderMarkdown(source: string): string {
+  const cached = rendered.get(source);
+  if (cached) return cached;
   const tree = fromMarkdown(
     separateListContinuations(source.replace(/\r\n?/g, "\n")),
     PARSE_OPTIONS,
   );
   normalize(tree, false);
-  return toHtml(toHast(tree));
+  const html = toHtml(toHast(tree));
+  if (rendered.size >= RENDERED_LIMIT) rendered.clear();
+  rendered.set(source, html);
+  return html;
 }

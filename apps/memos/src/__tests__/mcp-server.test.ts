@@ -1,9 +1,9 @@
 import { connectMcp, MCP_PROTOCOL_VERSION } from "@my-memos/ai-core";
 import type { McpHttpHandler } from "@modelcontextprotocol/server";
+import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { createDomainOperations } from "#lib/server/mcp/operations.ts";
 import { createMemosMcpHandler } from "#lib/server/mcp/server.ts";
-import type { AppEnv } from "#lib/server/types.ts";
 
 const EXTERNAL_TOOLS = [
   "create_memo",
@@ -29,20 +29,12 @@ const IN_PRODUCT_TOOLS = [
   "web_search",
 ].sort();
 
-function fakeEnv(): AppEnv {
-  return {
-    MEMOS_BUCKET: {} as R2Bucket,
-    MEMOS_CACHE: {} as KVNamespace,
-    VESPER_TOKEN: "test-token",
-  };
-}
-
 describe("MCP dual-era contract", () => {
   const handlers: McpHttpHandler[] = [];
   afterEach(async () => Promise.all(handlers.splice(0).map((handler) => handler.close())));
 
   it("pins modern discovery and exposes every stable tool schema", async () => {
-    const handler = createMemosMcpHandler(fakeEnv(), "user");
+    const handler = createMemosMcpHandler(env, "user");
     handlers.push(handler);
     const connection = await connectMcp({
       url: "https://mcp.test/api/mcp",
@@ -57,7 +49,7 @@ describe("MCP dual-era contract", () => {
   });
 
   it("does not expose internal-only tools to external clients", async () => {
-    const handler = createMemosMcpHandler(fakeEnv(), "external");
+    const handler = createMemosMcpHandler(env, "external");
     handlers.push(handler);
     const connection = await connectMcp({
       url: "https://mcp.test/api/mcp",
@@ -69,7 +61,7 @@ describe("MCP dual-era contract", () => {
   });
 
   it("validates internal memory edits at the operation boundary", () => {
-    const operation = createDomainOperations(fakeEnv()).find(
+    const operation = createDomainOperations(env).find(
       (candidate) => candidate.name === "update_memory",
     );
     if (!operation) throw new Error("update_memory operation is missing.");
@@ -85,9 +77,10 @@ describe("MCP dual-era contract", () => {
   });
 
   it("rejects private-network URLs before a fetch tool can run", async () => {
-    const operations = createDomainOperations(fakeEnv());
+    const operations = createDomainOperations(env);
     for (const name of ["fetch_raw", "fetch_url", "github_read"]) {
-      const operation = operations.find((candidate) => candidate.name === name)!;
+      const operation = operations.find((candidate) => candidate.name === name);
+      if (!operation) throw new Error(`${name} operation is missing.`);
       expect(operation.schema.safeParse({ url: "http://127.0.0.1/admin" }).success).toBe(false);
       expect(operation.schema.safeParse({ url: "https://example.com/page" }).success).toBe(true);
       await expect(

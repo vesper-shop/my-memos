@@ -12,6 +12,7 @@
     "dev": "vp dev",
     "build": "vp build",
     "test": "vp test",
+    "coverage": "vp test --run --coverage",
     "typecheck": "svelte-check --tsconfig ./tsconfig.check.json"
   },
   "dependencies": {

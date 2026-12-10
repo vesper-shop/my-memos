@@ -1,9 +1,6 @@
 import { z } from "zod";
 
-const MAX_D1_LIKE_PATTERN_BYTES = 50;
-const LIKE_WILDCARD_BYTES = 2;
-
-export const MAX_MEMO_SEARCH_BYTES = MAX_D1_LIKE_PATTERN_BYTES - LIKE_WILDCARD_BYTES;
+export const MAX_MEMO_SEARCH_BYTES = 48;
 
 export function isMemoSearchWithinLimit(value: string): boolean {
   return new TextEncoder().encode(value).byteLength <= MAX_MEMO_SEARCH_BYTES;
