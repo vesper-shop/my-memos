@@ -198,7 +198,7 @@
               <Avatar size="lg" fallback="Guest" />
               <p class="text-sm text-muted-foreground">Not signed in</p>
               <Button size="sm" class="w-full gap-2" onclick={() => signIn(page.url.pathname)}>
-                Sign in with Vesper
+                Sign in with my-auth
               </Button>
             </div>
           {/if}
