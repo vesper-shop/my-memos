@@ -2,7 +2,7 @@ import { INVALID_SPAN_CONTEXT, trace } from "@opentelemetry/api";
 import type { Cookies, RequestEvent, ServerLoadEvent } from "@sveltejs/kit";
 import type { RouteId, RouteParams } from "$app/types";
 import { z } from "zod";
-import type { Owner } from "#lib/server/owner.ts";
+import type { Owner } from "#lib/server/account.ts";
 import type { Memo } from "#lib/types.ts";
 
 const VESPER = "https://noted-this.date";
@@ -266,9 +266,7 @@ export function cookieJar(initial: Record<string, string> = {}): Cookies {
 
 export const OWNER: Owner = {
   name: "owner",
-  email: "@owner",
   image: null,
-  href: "https://owner.noted-this.date/",
 };
 
 const span = trace.wrapSpanContext(INVALID_SPAN_CONTEXT);

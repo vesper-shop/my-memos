@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { endSession, SESSION_COOKIE } from "#lib/server/vesper.ts";
+import { endSession, SESSION_COOKIE } from "#lib/server/account.ts";
 import type { RequestHandler } from "./$types";
 
 export const POST: RequestHandler = async ({ cookies }) => {

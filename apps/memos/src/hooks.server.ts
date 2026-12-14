@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import type { Handle } from "@sveltejs/kit/hooks";
 
-import { isSession, loadProfile, SESSION_COOKIE } from "#lib/server/vesper.ts";
+import { isSession, loadProfile, SESSION_COOKIE } from "#lib/server/account.ts";
 
 export const handle: Handle = async ({ event, resolve }) => {
   if (event.url.pathname === "/favicon.ico") {

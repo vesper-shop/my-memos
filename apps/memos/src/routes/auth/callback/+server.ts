@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { error, redirect } from "@sveltejs/kit";
-import { callback, SESSION_COOKIE, SESSION_SECONDS } from "#lib/server/vesper.ts";
+import { callback, SESSION_COOKIE, SESSION_SECONDS } from "#lib/server/account.ts";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = async ({ url, cookies }) => {

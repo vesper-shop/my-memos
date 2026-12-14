@@ -1,12 +1,10 @@
 import { env } from "cloudflare:workers";
-import { isOwner, VESPER_ORIGIN } from "#lib/server/vesper.ts";
-
-const RESOURCE = "https://memos.kawa.ee";
+import { ISSUER, isOwner, RESOURCE } from "#lib/server/account.ts";
 
 export const PROTECTED_RESOURCE_METADATA = {
   resource: RESOURCE,
-  authorization_servers: [`${VESPER_ORIGIN}/api/auth`],
-  scopes_supported: ["entries:read", "entries:create", "entries:update", "entries:delete"],
+  authorization_servers: [ISSUER],
+  scopes_supported: ["openid", "profile"],
   bearer_methods_supported: ["header"],
   resource_name: "my memos",
 };

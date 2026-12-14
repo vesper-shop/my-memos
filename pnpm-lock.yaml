@@ -255,6 +255,9 @@ importers:
       hast-util-to-html:
         specifier: 9.0.7
         version: 9.0.7
+      jose:
+        specifier: 6.3.1
+        version: 6.3.1
       mdast-util-from-markdown:
         specifier: 2.1.0
         version: 2.1.0(supports-color@10.2.2)

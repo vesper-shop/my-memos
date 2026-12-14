@@ -3,7 +3,7 @@
 A personal memo app built with SvelteKit, deployed as a Cloudflare Worker.
 
 - **Storage** — memos live in [Vesper](https://noted-this.date) and are read with a workspace API token (`VESPER_TOKEN`); R2 keeps the Agent's memory and KV the sessions and caches
-- **Auth** — the token reads and writes; editing needs a Vesper sign-in, and the profile card shows the signed-in workspace handle
+- **Auth** — the owner signs in with [my-auth](https://auth.yiming1234.cn); the token only reaches the data
 - **AI chat** — Cloudflare AI Gateway with memo-aware tools (list, search, create, update, delete)
 - **Stack** — SvelteKit · pnpm workspace · adapter-cloudflare
 
@@ -11,7 +11,7 @@ See [`docs/`](docs/) for architecture, deployment, and design system details.
 
 ## MCP client
 
-Connect a Streamable HTTP MCP client to the public endpoint. The client discovers Vesper as the
+Connect a Streamable HTTP MCP client to the public endpoint. The client discovers my-auth as the
 authorization server from `/.well-known/oauth-protected-resource`, registers itself, and signs the
 owner in through OAuth:
 
@@ -26,7 +26,7 @@ owner in through OAuth:
 }
 ```
 
-Access tokens must be Vesper tokens for the owner's workspace. The
+Access tokens must be my-auth JWTs issued for `https://memos.kawa.ee` to the owner. The
 endpoint supports MCP `2026-07-28` and stateless `2025-11-25` clients. It does not issue an
 `Mcp-Session-Id`.
 

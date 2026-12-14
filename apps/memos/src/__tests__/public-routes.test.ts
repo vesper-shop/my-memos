@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import type { Owner } from "#lib/server/owner.ts";
+import type { Owner } from "#lib/server/account.ts";
 import {
   cache,
   entry,

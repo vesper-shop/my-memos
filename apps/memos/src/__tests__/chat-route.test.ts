@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 import type { ChatMessage } from "#lib/chat/types.ts";
-import type { Owner } from "#lib/server/owner.ts";
+import type { Owner } from "#lib/server/account.ts";
 import { loadPromptMemory } from "#lib/server/chat/prompt-cache.ts";
 import { POST as chatRoute } from "../routes/api/chat/+server";
 import {

@@ -42,8 +42,10 @@ Key areas:
   Page routes and API endpoints.
 - [apps/memos/src/lib/server](../apps/memos/src/lib/server)
   Server-only auth, filters, domain services, and the Vesper client.
+  - `apps/memos/src/lib/server/account.ts`
+    Identity only: owner sign-in with my-auth and Bearer token verification.
   - `apps/memos/src/lib/server/vesper.ts`
-    Vesper reads and writes with the `VESPER_TOKEN` secret, and owner sign-in.
+    Data only: Vesper reads and writes with the `VESPER_TOKEN` secret.
   - `apps/memos/src/lib/server/memos`
     Memo domain: the repository reads Vesper entries into memos and filters them in memory; the
     service writes through the Vesper API.
@@ -137,14 +139,15 @@ Route loader: [apps/memos/src/routes/chat/+page.server.ts](../apps/memos/src/rou
 
 ## Authentication
 
-Vesper is called with `VESPER_TOKEN`, a workspace API token stored as a Worker secret, so every page
-lists memos without a session. Writes need the owner: `/auth/sign-in` registers the site as a Vesper
-OAuth client and starts an authorization-code flow with PKCE for `entries:read`. `/auth/callback`
-exchanges the code, calls Vesper's `/api/workspace`, accepts the sign-in only when the workspace UUID
-matches the token's workspace and sets an `HttpOnly` session
-cookie whose id lives in KV for 30 days. The callback also stores the workspace handle, which the
-header card shows and links to `https://<handle>.noted-this.date/`. `/auth/sign-out` deletes the
-session. `locals.user` is the dynamic profile or `null`.
+Identity and data are separate. my-auth (auth.yiming1234.cn) says who the owner is; Vesper only
+holds the memos, reached with `VESPER_TOKEN`, a workspace API token stored as a Worker secret, so
+every page lists memos without a session. Writes need the owner: `/auth/sign-in` starts an
+authorization-code flow with PKCE as the public my-auth client `memos` (a first-party row in my-auth's
+`oauthClient`, redirect `https://memos.kawa.ee/auth/callback`). `/auth/callback` exchanges the code,
+reads userinfo, accepts the sign-in only when `sub` equals `OWNER_ID` (a var in `void.config.ts`) and
+sets an `HttpOnly` session cookie whose id lives in KV for 30 days. The callback stores the name and
+avatar the header card shows. `/auth/sign-out` deletes the session. `locals.user` is that profile or
+`null`.
 
 ## Memo Storage Model
 
@@ -155,7 +158,7 @@ tag counts and Agent searches filter that list in memory. Creating, editing and 
 Vesper's entries API and drop the cached list. Vesper tags new untagged memos itself when auto-tag
 is on in its settings.
 
-R2 keeps only `agent/PROMPT.md` and `agent/MEMORY.md`. KV keeps the Vesper client and
+R2 keeps only `agent/PROMPT.md` and `agent/MEMORY.md`. KV keeps the owner
 profile, owner sessions, the memo list cache and generated Open Graph images.
 
 ## Server Domain Logic
@@ -230,9 +233,9 @@ capabilities to `list_tags`, `list_memos`, `search_memos`, `get_memo`, `create_m
 Tools return structured objects: `{ tags }`, `{ memos }`, search `{ type: "memo-search-results", query, memos }`, single memos as `{ memo }`, and deletion `{ id, deleted: true }`; arguments reuse the REST field names (`fromDate`, `toDate`, `tags`, `limit`). Web search, URL reading, documentation lookup, memory updates, and visual rendering
 belong to the authenticated in-product Agent and cannot be invoked by external clients.
 
-External clients authenticate with Vesper access tokens. The site checks a token by calling Vesper's
-`/api/workspace` with it and comparing the workspace UUID, and caches the answer for five minutes.
-`/.well-known/oauth-protected-resource` names Vesper as the authorization server, and `/api/mcp`
+External clients authenticate with my-auth access tokens: JWTs issued for the resource
+`https://memos.kawa.ee`, verified locally against my-auth's JWKS (issuer, `aud`, signature) with `sub`
+equal to `OWNER_ID`. `/.well-known/oauth-protected-resource` names my-auth as the authorization server, and `/api/mcp`
 answers unauthenticated requests with an RFC 9728 `WWW-Authenticate` challenge.
 
 The web app and external clients share one REST surface. Each route accepts the owner session or

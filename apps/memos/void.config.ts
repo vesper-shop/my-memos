@@ -14,6 +14,7 @@ export default defineConfig({
     compatibility_flags: ["nodejs_compat", "nodejs_als", "global_fetch_strictly_public"],
     upload_source_maps: true,
     workers_dev: false,
+    vars: { OWNER_ID: "H28WOLHjZncQc43RDsdqapZN1CuP5war" },
     preview_urls: false,
     routes: [
       {

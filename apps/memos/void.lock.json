@@ -11,6 +11,9 @@
     ],
     "upload_source_maps": true,
     "workers_dev": false,
+    "vars": {
+      "OWNER_ID": "H28WOLHjZncQc43RDsdqapZN1CuP5war"
+    },
     "preview_urls": false,
     "routes": [
       {
@@ -101,7 +104,10 @@
     "ai": {
       "binding": "AI",
       "remote": true
+    },
+    "vars": {
+      "OWNER_ID": "H28WOLHjZncQc43RDsdqapZN1CuP5war"
     }
   },
-  "text": "{\n  \"name\": \"my-memos\",\n  \"main\": \".svelte-kit/cloudflare/_worker.js\",\n  \"compatibility_date\": \"2026-08-01\",\n  \"compatibility_flags\": [\n    \"nodejs_compat\",\n    \"nodejs_als\",\n    \"global_fetch_strictly_public\"\n  ],\n  \"upload_source_maps\": true,\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"routes\": [\n    {\n      \"pattern\": \"memos.kawa.ee\",\n      \"custom_domain\": true\n    }\n  ],\n  \"assets\": {\n    \"directory\": \".svelte-kit/cloudflare\",\n    \"binding\": \"ASSETS\"\n  },\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"MEMOS_CACHE\",\n      \"id\": \"5f04d490f46b4459b32d8e735f95dfd5\",\n      \"remote\": true\n    }\n  ],\n  \"r2_buckets\": [\n    {\n      \"binding\": \"MEMOS_BUCKET\",\n      \"bucket_name\": \"cherry-studio\",\n      \"remote\": true\n    }\n  ],\n  \"observability\": {\n    \"logs\": {\n      \"enabled\": true,\n      \"invocation_logs\": true\n    },\n    \"traces\": {\n      \"enabled\": true\n    },\n    \"issues\": {\n      \"enabled\": true\n    }\n  },\n  \"account_id\": \"fb71c4eceaf623ae1b19b8b37d7a38cf\",\n  \"ai\": {\n    \"binding\": \"AI\",\n    \"remote\": true\n  }\n}\n"
+  "text": "{\n  \"name\": \"my-memos\",\n  \"main\": \".svelte-kit/cloudflare/_worker.js\",\n  \"compatibility_date\": \"2026-08-01\",\n  \"compatibility_flags\": [\n    \"nodejs_compat\",\n    \"nodejs_als\",\n    \"global_fetch_strictly_public\"\n  ],\n  \"upload_source_maps\": true,\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"routes\": [\n    {\n      \"pattern\": \"memos.kawa.ee\",\n      \"custom_domain\": true\n    }\n  ],\n  \"assets\": {\n    \"directory\": \".svelte-kit/cloudflare\",\n    \"binding\": \"ASSETS\"\n  },\n  \"kv_namespaces\": [\n    {\n      \"binding\": \"MEMOS_CACHE\",\n      \"id\": \"5f04d490f46b4459b32d8e735f95dfd5\",\n      \"remote\": true\n    }\n  ],\n  \"r2_buckets\": [\n    {\n      \"binding\": \"MEMOS_BUCKET\",\n      \"bucket_name\": \"cherry-studio\",\n      \"remote\": true\n    }\n  ],\n  \"observability\": {\n    \"logs\": {\n      \"enabled\": true,\n      \"invocation_logs\": true\n    },\n    \"traces\": {\n      \"enabled\": true\n    },\n    \"issues\": {\n      \"enabled\": true\n    }\n  },\n  \"account_id\": \"fb71c4eceaf623ae1b19b8b37d7a38cf\",\n  \"ai\": {\n    \"binding\": \"AI\",\n    \"remote\": true\n  },\n  \"vars\": {\n    \"OWNER_ID\": \"H28WOLHjZncQc43RDsdqapZN1CuP5war\"\n  }\n}\n"
 }
