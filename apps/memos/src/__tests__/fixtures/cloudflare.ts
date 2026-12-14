@@ -1,8 +1,9 @@
 import { INVALID_SPAN_CONTEXT, trace } from "@opentelemetry/api";
 import type { Cookies, RequestEvent, ServerLoadEvent } from "@sveltejs/kit";
 import type { RouteId, RouteParams } from "$app/types";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { z } from "zod";
-import type { Owner } from "#lib/server/account.ts";
+import { ISSUER, RESOURCE, type Owner } from "#lib/server/account.ts";
 import type { Memo } from "#lib/types.ts";
 
 const VESPER = "https://noted-this.date";
@@ -96,7 +97,21 @@ const kv = memoryKv();
 const bucket = memoryBucket();
 const pending: Promise<Memo[]>[] = [];
 
-export const env = { MEMOS_CACHE: kv, MEMOS_BUCKET: bucket, VESPER_TOKEN: "test-token" };
+export const OWNER_ID = "owner-id";
+export const env = { MEMOS_CACHE: kv, MEMOS_BUCKET: bucket, VESPER_TOKEN: "test-token", OWNER_ID };
+
+const signing = await generateKeyPair("ES256");
+const jwks = { keys: [{ ...(await exportJWK(signing.publicKey)), kid: "test", alg: "ES256" }] };
+
+export const accessToken = (sub: string, audience: string = RESOURCE) =>
+  new SignJWT({ scope: "openid profile" })
+    .setProtectedHeader({ alg: "ES256", kid: "test" })
+    .setIssuer(ISSUER)
+    .setAudience(audience)
+    .setSubject(sub)
+    .setIssuedAt()
+    .setExpirationTime("5m")
+    .sign(signing.privateKey);
 
 export function waitUntil(promise: Promise<Memo[]>) {
   pending.push(promise);
@@ -122,11 +137,7 @@ export function resetCloudflare() {
   pending.length = 0;
   vesper.entries = [];
   vesper.registrations = 0;
-  vesper.tokens = new Map([
-    ["test-token", "owner"],
-    ["owner-token", "owner"],
-    ["stranger-token", "stranger"],
-  ]);
+  vesper.tokens = new Map([["test-token", "owner"]]);
   web.clear();
   env.VESPER_TOKEN = "test-token";
 }
@@ -241,6 +252,7 @@ export async function fakeFetch(input: RequestInfo | URL, init: RequestInit = {}
   const request = new Request(input, init);
   const url = new URL(request.url);
   if (url.origin === VESPER) return vesperRoute(request);
+  if (url.href === `${ISSUER}/jwks`) return Response.json(jwks);
   const handler = web.get(`${url.origin}${url.pathname}`);
   return handler ? handler(request) : new Response("not found", { status: 404 });
 }

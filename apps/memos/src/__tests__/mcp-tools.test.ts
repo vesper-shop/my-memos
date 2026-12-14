@@ -9,9 +9,11 @@ import type { McpPrincipal } from "#lib/server/mcp/types.ts";
 import { readLimitedText } from "#lib/server/mcp/utils.ts";
 import { POST as mcpRoute } from "../routes/api/mcp/+server";
 import {
+  accessToken,
   entry,
   fakeFetch,
   files,
+  OWNER_ID,
   request,
   requestEvent,
   resetCloudflare,
@@ -296,13 +298,16 @@ describe("external MCP endpoint", () => {
     expect(anonymous.headers.get("www-authenticate")).toContain(
       "https://memos.example.com/.well-known/oauth-protected-resource",
     );
-    expect((await post({ authorization: "Bearer stranger-token" })).status).toBe(401);
+    expect((await post({ authorization: "Bearer not-a-jwt" })).status).toBe(401);
+    expect((await post({ authorization: `Bearer ${await accessToken("stranger")}` })).status).toBe(
+      401,
+    );
   });
 
   it("serves only the external tools to the owner", async () => {
     const connection = await connectMcp({
       url: "https://memos.example.com/api/mcp",
-      headers: { authorization: "Bearer owner-token" },
+      headers: { authorization: `Bearer ${await accessToken(OWNER_ID)}` },
       fetch: async (input, init) =>
         mcpRoute(requestEvent("/api/mcp", {}, new Request(input, init))),
     });

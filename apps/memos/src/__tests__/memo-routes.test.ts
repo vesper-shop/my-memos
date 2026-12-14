@@ -4,9 +4,11 @@ import type { Owner } from "#lib/server/account.ts";
 import {
   cache,
   entry,
+  accessToken,
   fakeFetch,
   loadEvent,
   OWNER,
+  OWNER_ID,
   request,
   requestEvent,
   resetCloudflare,
@@ -87,8 +89,15 @@ describe("memo list API", () => {
 
   it("rejects private shelves, foreign tokens and malformed queries", async () => {
     expect((await list("/api/memos?archivedOnly=true")).status).toBe(401);
-    expect((await list("/api/memos", null, bearer("stranger-token"))).status).toBe(401);
-    expect((await list("/api/memos", null, bearer("owner-token"))).status).toBe(200);
+    expect((await list("/api/memos", null, bearer("not-a-jwt"))).status).toBe(401);
+    expect((await list("/api/memos", null, bearer(await accessToken("stranger")))).status).toBe(
+      401,
+    );
+    expect(
+      (await list("/api/memos", null, bearer(await accessToken(OWNER_ID, "https://blog.kawa.ee"))))
+        .status,
+    ).toBe(401);
+    expect((await list("/api/memos", null, bearer(await accessToken(OWNER_ID)))).status).toBe(200);
     expect((await list("/api/memos?cursor=nope")).status).toBe(400);
     expect((await list("/api/memos?limit=0")).status).toBe(400);
     expect((await list("/api/memos?date=2026-02-30")).status).toBe(400);

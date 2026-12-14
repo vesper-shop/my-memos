@@ -169,7 +169,7 @@ describe("discovery documents", () => {
       ),
     );
     await expect(resource.json()).resolves.toMatchObject({
-      authorization_servers: ["https://noted-this.date/api/auth"],
+      authorization_servers: ["https://auth.yiming1234.cn/api/auth"],
     });
   });
 });

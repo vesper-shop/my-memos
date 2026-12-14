@@ -111,5 +111,5 @@ export async function isOwner(env: AppEnv, token: string) {
   const verified = await jwtVerify(token, keys, { issuer: ISSUER, audience: RESOURCE }).catch(
     () => null,
   );
-  return verified?.payload.sub === env.OWNER_ID;
+  return verified !== null && verified.payload.sub === env.OWNER_ID;
 }
