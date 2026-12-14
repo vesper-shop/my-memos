@@ -140,7 +140,7 @@ Route loader: [apps/memos/src/routes/chat/+page.server.ts](../apps/memos/src/rou
 ## Authentication
 
 Identity and data are separate. my-auth (auth.yiming1234.cn) says who the owner is; Vesper only
-holds the memos, reached with `VESPER_TOKEN`, a workspace API token stored as a Worker secret, so
+holds the memos, reached with `VESPER_TOKEN`, a my-auth personal token stored as a Worker secret, so
 every page lists memos without a session. Writes need the owner: `/auth/sign-in` starts an
 authorization-code flow with PKCE as the public my-auth client `memos` (a first-party row in my-auth's
 `oauthClient`, redirect `https://memos.kawa.ee/auth/callback`). `/auth/callback` exchanges the code,

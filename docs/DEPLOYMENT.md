@@ -39,16 +39,17 @@ Configuration values are declared and validated in [apps/memos/env.ts](../apps/m
 | `CF_ACCOUNT_ID`  | default in `env.ts` | Cloudflare account containing the AI Gateway        |
 | `CF_AIG_TOKEN`   | yes                 | Authenticates the Gateway; it is not a provider key |
 | `TAVILY_API_KEY` | yes                 | Tavily API key for web search                       |
-| `VESPER_TOKEN`   | yes                 | Workspace API token used for all Vesper reads       |
+| `VESPER_TOKEN`   | yes                 | my-auth personal token for Vesper reads and writes  |
 
 Local development reads the variables above from `apps/memos/.env`, the only local env file Void supports; Void refuses to start when `.env.example` or `.env.local` exist. Production builds switch Vite's `envDir` to `.void/build-env`, so local secrets are not copied into Worker vars. Production values are Worker secrets managed with `void secret`, not committed files or plaintext `vars`; keys with a default in `env.ts` need no secret. Run `pnpm --filter @my-memos/app exec void env check` to validate `.env`.
 
 ## External Access
 
-Set `VESPER_TOKEN` to a workspace API token created in Vesper with the scopes `entries:read`,
-`entries:create`, `entries:update` and `entries:delete`; reads and writes both use it. The owner signs
-in at `/auth/sign-in` to edit, and the workspace handle the sign-in records fills the header card. The external REST API and MCP endpoint accept Vesper access tokens for the same
-workspace.
+Set `VESPER_TOKEN` to a my-auth personal token (`mat_`) made on the my-auth account page with the
+Vesper scopes `entries:read`, `entries:create`, `entries:update` and `entries:delete`; reads and writes
+both use it. The owner signs in at `/auth/sign-in` to edit, and the profile that sign-in records fills
+the header card. The external REST API and MCP endpoint accept my-auth access tokens for
+`https://memos.kawa.ee` issued to the owner.
 
 ## Build And Deployment Flow
 
