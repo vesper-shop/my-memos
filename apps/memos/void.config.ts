@@ -17,7 +17,7 @@ export default defineConfig({
     preview_urls: false,
     routes: [
       {
-        pattern: "memos.you-find.me",
+        pattern: "memos.kawa.ee",
         custom_domain: true,
       },
     ],

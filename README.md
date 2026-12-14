@@ -20,7 +20,7 @@ owner in through OAuth:
   "mcpServers": {
     "my-memos": {
       "type": "streamable-http",
-      "url": "https://memos.you-find.me/api/mcp"
+      "url": "https://memos.kawa.ee/api/mcp"
     }
   }
 }

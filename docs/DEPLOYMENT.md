@@ -10,7 +10,7 @@ The runnable app is the SvelteKit project in [apps/memos](../apps/memos), built 
 - Package manager: `pnpm`
 - Workspace layout: `apps/*` and `packages/*`
 - Worker name: `my-memos`
-- Public domain: `https://memos.you-find.me`
+- Public domain: `https://memos.kawa.ee`
 - Workers.dev route: disabled via `workers_dev = false`
 - Static assets binding: `ASSETS`
 - Cache: `KV` via binding `MEMOS_CACHE`
@@ -139,7 +139,7 @@ Use Streamable HTTP with one stateless endpoint and no session ID:
   "mcpServers": {
     "my-memos": {
       "type": "streamable-http",
-      "url": "https://memos.you-find.me/api/mcp"
+      "url": "https://memos.kawa.ee/api/mcp"
     }
   }
 }

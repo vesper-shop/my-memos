@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { isOwner, VESPER_ORIGIN } from "#lib/server/vesper.ts";
 
-const RESOURCE = "https://memos.you-find.me";
+const RESOURCE = "https://memos.kawa.ee";
 
 export const PROTECTED_RESOURCE_METADATA = {
   resource: RESOURCE,

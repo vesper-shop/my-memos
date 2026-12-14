@@ -11,7 +11,7 @@
   },
   "servers": [
     {
-      "url": "https://memos.you-find.me/api"
+      "url": "https://memos.kawa.ee/api"
     }
   ],
   "security": [
