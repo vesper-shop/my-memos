@@ -114,6 +114,17 @@ describe("memo list API", () => {
     await settle();
     expect(ids((await page("/api/memos")).memos)).toContain("7");
   });
+
+  it("refreshes a stale list once a minute", async () => {
+    await page("/api/memos");
+    vesper.entries.push(entry(7));
+    const stored = cache.values.get("vesper:memos");
+    if (!stored) throw new Error("Expected cached memos.");
+    stored.metadata = { at: 0 };
+    await page("/api/memos");
+    await settle();
+    expect(ids((await page("/api/memos")).memos)).not.toContain("7");
+  });
 });
 
 describe("memo writes", () => {

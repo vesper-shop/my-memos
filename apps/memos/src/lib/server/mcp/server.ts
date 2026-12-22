@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { createDomainOperations } from "./operations";
 import { normalizeDomainError } from "./errors";
+import { MCP_SERVER_INFO } from "./info";
 import type { AppEnv } from "#lib/server/types.ts";
 import type { McpPrincipal } from "./types";
 
@@ -17,10 +18,7 @@ const EXTERNAL_OPERATION_NAMES = new Set([
 export function createMemosMcpHandler(env: AppEnv, principal: McpPrincipal): McpHttpHandler {
   return createMcpHandler(
     () => {
-      const server = new McpServer(
-        { name: "my-memos", version: "1.0.0" },
-        { capabilities: { tools: {} } },
-      );
+      const server = new McpServer(MCP_SERVER_INFO, { capabilities: { tools: {} } });
 
       const operations = createDomainOperations(env).filter((operation) => {
         if (principal === "user") return true;

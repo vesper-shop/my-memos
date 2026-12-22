@@ -13,7 +13,7 @@ export const GET: RequestHandler = () => {
           ],
           "service-doc": [
             {
-              href: "https://github.com/Pleasurecruise/my-memos/blob/main/docs/ARCHITECTURE.md#external-memo-integrations",
+              href: "https://github.com/vesper-shop/my-memos/blob/main/docs/ARCHITECTURE.md#external-memo-integrations",
               type: "text/html",
             },
           ],

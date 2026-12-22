@@ -3,10 +3,10 @@
   "info": {
     "title": "My Memos API",
     "version": "1.0.0",
-    "description": "Read and manage memos with the API key generated in My Memos.",
+    "description": "Read public memos anonymously; the owner manages memos with an access token.",
     "license": {
       "name": "AGPL-3.0",
-      "url": "https://github.com/Pleasurecruise/my-memos/blob/main/LICENSE"
+      "url": "https://github.com/vesper-shop/my-memos/blob/main/LICENSE"
     }
   },
   "servers": [
@@ -24,7 +24,7 @@
       "get": {
         "operationId": "listMemos",
         "summary": "List memos",
-        "description": "Anonymous requests return public memos only; archivedOnly and favoritesOnly require the API key or the owner session.",
+        "description": "Anonymous requests return public memos only; archivedOnly and favoritesOnly require an access token or the owner session.",
         "security": [
           {
             "bearerAuth": []
@@ -196,7 +196,7 @@
           "required": true,
           "schema": {
             "type": "string",
-            "pattern": "^\\d{8}T\\d{6}Z-[0-9a-f]{8}$"
+            "format": "uuid"
           }
         }
       ],
@@ -224,30 +224,29 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "minProperties": 1,
                 "properties": {
                   "content": {
-                    "type": "string",
+                    "type": ["string", "null"],
                     "minLength": 1
                   },
                   "visibility": {
-                    "type": "string",
-                    "enum": ["public", "private"]
+                    "type": ["string", "null"],
+                    "enum": ["public", "private", null]
                   },
                   "tags": {
-                    "type": "array",
+                    "type": ["array", "null"],
                     "items": {
                       "type": "string"
                     }
                   },
                   "pinned": {
-                    "type": "boolean"
+                    "type": ["boolean", "null"]
                   },
                   "favorite": {
-                    "type": "boolean"
+                    "type": ["boolean", "null"]
                   },
                   "archived": {
-                    "type": "boolean"
+                    "type": ["boolean", "null"]
                   }
                 }
               }
@@ -267,7 +266,8 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "description": "Omitted and null fields stay unchanged."
       },
       "delete": {
         "operationId": "deleteMemo",
@@ -324,111 +324,81 @@
         }
       }
     },
-    "/tags/definitions": {
+    "/memos/{id}/og": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
       "get": {
-        "operationId": "listTagDefinitions",
-        "summary": "List tag definitions used for automatic tagging",
+        "operationId": "getMemoImage",
+        "summary": "Get a public memo's sharing image",
+        "security": [],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "description": "svg returns SVG; PNG otherwise.",
+            "schema": {
+              "type": "string",
+              "enum": ["svg"]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Every tag definition.",
+            "description": "The image.",
             "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["definitions"],
-                  "properties": {
-                    "definitions": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/TagDefinition"
-                      }
-                    }
-                  }
-                }
-              }
+              "image/png": {},
+              "image/svg+xml": {}
             }
           },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
+          "404": {
+            "description": "Memo not found."
           }
         }
       }
     },
-    "/tags/definitions/{name}": {
+    "/memo/{id}.md": {
+      "servers": [
+        {
+          "url": "https://memos.kawa.ee"
+        }
+      ],
       "parameters": [
         {
-          "name": "name",
+          "name": "id",
           "in": "path",
           "required": true,
           "schema": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           }
         }
       ],
-      "put": {
-        "operationId": "defineTag",
-        "summary": "Create or update a tag definition",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": ["kind", "description"],
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": ["type", "topic", "channel"]
-                  },
-                  "description": {
-                    "type": "string",
-                    "maxLength": 200
-                  }
-                }
-              }
-            }
-          }
-        },
+      "get": {
+        "operationId": "getMemoMarkdown",
+        "summary": "Read a public memo as Markdown",
+        "security": [],
         "responses": {
           "200": {
-            "description": "The saved definition.",
+            "description": "The memo source.",
             "content": {
-              "application/json": {
+              "text/markdown": {
                 "schema": {
-                  "type": "object",
-                  "required": ["definition"],
-                  "properties": {
-                    "definition": {
-                      "$ref": "#/components/schemas/TagDefinition"
-                    }
-                  }
+                  "type": "string"
                 }
               }
             }
           },
-          "400": {
-            "description": "The tag name or definition is invalid."
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          }
-        }
-      },
-      "delete": {
-        "operationId": "deleteTagDefinition",
-        "summary": "Delete a tag definition",
-        "responses": {
-          "204": {
-            "description": "The definition was deleted."
-          },
-          "400": {
-            "description": "The tag name or definition is invalid."
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
           "404": {
-            "$ref": "#/components/responses/NotFound"
+            "description": "Memo not found."
           }
         }
       }
@@ -439,7 +409,8 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "description": "API key generated in My Memos settings."
+        "description": "Access token for https://memos.kawa.ee issued by https://auth.yiming1234.cn; see /.well-known/oauth-protected-resource.",
+        "bearerFormat": "JWT"
       }
     },
     "schemas": {
@@ -447,7 +418,6 @@
         "type": "object",
         "required": [
           "id",
-          "r2Key",
           "content",
           "tags",
           "createdAt",
@@ -459,14 +429,12 @@
         ],
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "r2Key": {
-            "type": "string"
+            "type": "string",
+            "format": "uuid"
           },
           "content": {
             "type": "string",
-            "description": "Full Markdown body for single memos; an excerpt in lists."
+            "description": "Full Markdown body."
           },
           "tags": {
             "type": "array",
@@ -505,22 +473,6 @@
             "type": "string"
           }
         }
-      },
-      "TagDefinition": {
-        "type": "object",
-        "required": ["name", "kind", "description"],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": ["type", "topic", "channel"]
-          },
-          "description": {
-            "type": "string"
-          }
-        }
       }
     },
     "responses": {
@@ -551,7 +503,7 @@
         }
       },
       "Unauthorized": {
-        "description": "Missing or invalid API key.",
+        "description": "Missing or invalid access token.",
         "content": {
           "application/json": {
             "schema": {

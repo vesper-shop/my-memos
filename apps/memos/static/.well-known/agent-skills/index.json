@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "read-memos",
+      "type": "skill-md",
+      "description": "Search and read public memos on memos.kawa.ee. Use when asked what was noted on a topic, tag or day.",
+      "url": "/.well-known/agent-skills/read-memos/SKILL.md",
+      "digest": "sha256:c5e752a444fb8f97400e75eb9212ee4dddfad6a47355e63cdb5afe0dd5428ea7"
+    }
+  ]
+}

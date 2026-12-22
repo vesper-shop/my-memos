@@ -95,12 +95,16 @@ The main page load lives in [apps/memos/src/routes/+page.server.ts](../apps/memo
 
 `/robots.txt`, `/sitemap.xml`, `/rss.xml`, and `/llms.txt` are generated from public, non-archived
 memos by [apps/memos/src/lib/server/discovery](../apps/memos/src/lib/server/discovery/index.ts).
-`robots.txt` disallows `/api/` (except memo OG images and the OpenAPI document), `/archive`,
+`robots.txt` disallows `/api/` (except memo OG images, the OpenAPI document, and the MCP server card), `/archive`,
 `/favorites`, and `/chat`. `/.well-known/api-catalog` publishes an RFC 9727 linkset for the REST
 API, and the home page sends RFC 8288 `Link` headers for `api-catalog`, `service-desc`,
 `service-doc`, and `describedby` (`/llms.txt`). `llms.txt` names `/rss.xml` in its introduction and
 lists `/api/openapi.json` and `/api/mcp` in an `## API` section before the memo index; the same `/api/*` shape,
 key rule, and MCP tool naming are shared with my-moment and my-knowledge.
+`/.well-known/ai-catalog.json` lists the MCP server card at `/api/mcp/server-card` (SEP-2127), and
+`/auth.md` tells agents what is public and how the owner grants a token.
+`Accept: text/markdown` returns `llms.txt` for the home page and the memo source, also at
+`/memo/<id>.md`, for a memo page; private and archived memos return 404.
 Memo markdown renders to HTML during SSR through
 [apps/memos/src/lib/utils/markdown.ts](../apps/memos/src/lib/utils/markdown.ts), so crawlers and the
 first paint receive formatted content without running JavaScript. The browser reuses the same

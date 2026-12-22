@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { z } from "zod";
 import type { Owner } from "#lib/server/account.ts";
 import {
   cache,
@@ -23,13 +24,19 @@ vi.mock("@resvg/resvg-wasm", () => ({
   },
 }));
 
+import openapi from "../../static/api/openapi.json";
+import { GET as memosRoute } from "../routes/api/memos/+server";
 import { GET as ogRoute } from "../routes/api/memos/[id]/og/+server";
 import { POST as importRoute } from "../routes/api/memos/import/x/+server";
 import { GET as llmsRoute } from "../routes/llms.txt/+server";
 import { GET as rssRoute } from "../routes/rss.xml/+server";
 import { GET as sitemapRoute } from "../routes/sitemap.xml/+server";
+import { GET as markdownRoute } from "../routes/memo/[id].md/+server";
+import { handle } from "../hooks.server";
 import { GET as robotsRoute } from "../routes/robots.txt/+server";
 import { GET as catalogRoute } from "../routes/.well-known/api-catalog/+server";
+import { GET as aiCatalogRoute } from "../routes/.well-known/ai-catalog.json/+server";
+import { GET as serverCardRoute } from "../routes/api/mcp/server-card/+server";
 import { GET as resourceRoute } from "../routes/.well-known/oauth-protected-resource/+server";
 
 const ID = (n: number) => entry(n).id;
@@ -152,6 +159,76 @@ describe("discovery documents", () => {
     await expect(robots.text()).resolves.toContain(
       "Sitemap: https://memos.example.com/sitemap.xml",
     );
+  });
+
+  it("memo Markdown sources", async () => {
+    const source = (n: number) =>
+      markdownRoute(requestEvent("/memo/[id].md", { id: ID(n) }, request(`/memo/${ID(n)}.md`)));
+    const memo = await source(1);
+    expect(memo.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    await expect(memo.text()).resolves.toContain("**Hello** & <world> 🌿");
+    await expect(source(2)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("page Markdown negotiation", async () => {
+    const negotiate = async (route: "/" | "/memo/[id]", path: string, accept = "text/markdown") => {
+      const incoming = request(path, { headers: { accept } });
+      const event = {
+        ...requestEvent(route, route === "/" ? {} : { id: ID(1) }, incoming),
+        fetch: async (target: RequestInfo | URL) => new Response(String(target)),
+      };
+      return handle({ event, resolve: async () => new Response("page") });
+    };
+    const home = await negotiate("/", "/");
+    expect(home.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(home.headers.get("vary")).toBe("Accept");
+    await expect(home.text()).resolves.toBe("/llms.txt");
+    const html = await negotiate("/", "/", "text/html");
+    expect(html.headers.get("vary")).toBe("Accept");
+    await expect(html.text()).resolves.toBe("page");
+    await expect((await negotiate("/", "/?tags=life")).text()).resolves.toBe("page");
+    await expect((await negotiate("/memo/[id]", `/memo/${ID(1)}`)).text()).resolves.toBe(
+      `/memo/${ID(1)}.md`,
+    );
+  });
+
+  it("OpenAPI routes", () => {
+    const internal = ["/chat", "/mcp", "/mcp/server-card", "/memos/import/x"];
+    const routes = Object.keys(import.meta.glob("../routes/api/**/+server.ts"))
+      .map((file) =>
+        file
+          .replace("../routes/api", "")
+          .replace("/+server.ts", "")
+          .replace(/\[(\w+)\]/g, "{$1}"),
+      )
+      .filter((path) => !internal.includes(path));
+    expect(Object.keys(openapi.paths).toSorted()).toEqual([...routes, "/memo/{id}.md"].toSorted());
+  });
+
+  it("OpenAPI memo fields", async () => {
+    const response = await memosRoute(requestEvent("/api/memos", {}, request("/api/memos")));
+    const { memos } = z
+      .object({ memos: z.array(z.record(z.string(), z.json())) })
+      .parse(await response.json());
+    expect(Object.keys(memos[0]).toSorted()).toEqual(
+      openapi.components.schemas.Memo.required.toSorted(),
+    );
+  });
+
+  it("MCP server card", async () => {
+    const path = "/.well-known/ai-catalog.json";
+    const catalog = await aiCatalogRoute(requestEvent(path, {}, request(path)));
+    expect(catalog.headers.get("content-type")).toBe("application/ai-catalog+json");
+    await expect(catalog.json()).resolves.toMatchObject({
+      entries: [{ url: "https://memos.example.com/api/mcp/server-card" }],
+    });
+    const card = await serverCardRoute(
+      requestEvent("/api/mcp/server-card", {}, request("/api/mcp/server-card")),
+    );
+    expect(card.headers.get("content-type")).toBe("application/mcp-server-card+json");
+    await expect(card.json()).resolves.toMatchObject({
+      remotes: [{ type: "streamable-http", url: "https://memos.example.com/api/mcp" }],
+    });
   });
 
   it("publishes the API catalog and protected resource metadata", async () => {

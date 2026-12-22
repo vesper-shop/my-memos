@@ -30,7 +30,8 @@ export const load: PageServerLoad = async ({ url, locals, setHeaders }) => {
     Link: [
       '</.well-known/api-catalog>; rel="api-catalog"',
       '</api/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
-      '<https://github.com/Pleasurecruise/my-memos/blob/main/docs/ARCHITECTURE.md#external-memo-integrations>; rel="service-doc"; type="text/html"',
+      '<https://github.com/vesper-shop/my-memos/blob/main/docs/ARCHITECTURE.md#external-memo-integrations>; rel="service-doc"; type="text/html"',
+      '</.well-known/ai-catalog.json>; rel="ai-catalog"',
       '</llms.txt>; rel="describedby"; type="text/plain"',
     ].join(", "),
   });

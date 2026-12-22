@@ -14,6 +14,8 @@ import type {
 
 const CACHE_KEY = "vesper:memos";
 const FRESH_MS = 60_000;
+// KV keeps serving the previous read for up to a minute after a refresh.
+let refreshedAt = 0;
 const CURSOR_VALUE_SEPARATOR = "|";
 const ID_RE = /^[0-9a-f-]{36}$/;
 const SORT_VALUE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -82,7 +84,11 @@ export async function loadMemos(env: AppEnv): Promise<Memo[]> {
     "json",
   );
   if (value === null) return refreshMemos(env);
-  if (metadata === null || Date.now() - metadata.at > FRESH_MS) waitUntil(refreshMemos(env));
+  const now = Date.now();
+  if ((metadata === null || now - metadata.at > FRESH_MS) && now - refreshedAt > FRESH_MS) {
+    refreshedAt = now;
+    waitUntil(refreshMemos(env));
+  }
   return value;
 }
 
