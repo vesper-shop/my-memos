@@ -1,0 +1,54 @@
+{
+  "ci": {
+    "collect": {
+      "url": ["https://memos.kawa.ee/"],
+      "numberOfRuns": 3,
+      "settings": {
+        "chromeFlags": "--headless=new"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": [
+          "error",
+          {
+            "aggregationMethod": "median",
+            "minScore": 0.9
+          }
+        ],
+        "largest-contentful-paint": [
+          "error",
+          {
+            "aggregationMethod": "median",
+            "maxNumericValue": 2500
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "aggregationMethod": "median",
+            "maxNumericValue": 0.1
+          }
+        ],
+        "total-blocking-time": [
+          "error",
+          {
+            "aggregationMethod": "median",
+            "maxNumericValue": 200
+          }
+        ],
+        "total-byte-weight": [
+          "error",
+          {
+            "aggregationMethod": "median",
+            "maxNumericValue": 1000000
+          }
+        ]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci/reports"
+    }
+  }
+}

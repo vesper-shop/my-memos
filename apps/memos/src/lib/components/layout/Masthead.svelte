@@ -114,6 +114,7 @@
         <button
           type="button"
           onclick={() => handleNav(href, requiresAuth)}
+          aria-label={label}
           class="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs transition-colors
             {active
             ? 'text-accent bg-accent/10'
@@ -158,12 +159,14 @@
       <Popover>
         {#if page.data.user}
           <PopoverTrigger
+            aria-label={page.data.user.name}
             class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent shrink-0"
           >
             <Avatar src={page.data.user.image} fallback={page.data.user.name} size="sm" />
           </PopoverTrigger>
         {:else}
           <PopoverTrigger
+            aria-label="Sign in"
             class="flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <LogIn size={15} />

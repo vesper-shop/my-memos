@@ -12,7 +12,8 @@
     "coverage": "vp run --filter ./apps/memos coverage && vp test --run --coverage",
     "check": "vp run --filter ./apps/memos prepare && vp check && vp run -r typecheck",
     "lint": "vp lint",
-    "format": "vp fmt"
+    "format": "vp fmt",
+    "perf": "lhci autorun"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.3.3",

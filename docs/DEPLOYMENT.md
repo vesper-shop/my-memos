@@ -98,6 +98,8 @@ pnpm check
   Formats source files with oxfmt.
 - `pnpm check`
   Runs format check, lint, and type checking.
+- `pnpm perf`
+  Checks the Lighthouse budgets on the live site; needs the global `lhci` (`npm:@lhci/cli`).
 
 ## Post-Deployment Checks
 

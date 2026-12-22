@@ -44,6 +44,7 @@ export function createRobotsText(origin: URL): string {
     "Allow: /api/memos/*/og",
     "Allow: /api/openapi.json",
     ...DISALLOWED_PATHS.map((path) => `Disallow: ${path}`),
+    "Content-Signal: search=yes, ai-input=yes",
     "",
     `Sitemap: ${new URL("/sitemap.xml", origin).href}`,
     "",

@@ -10,6 +10,7 @@ import {
   queryMemos,
 } from "#lib/server/memos/index.ts";
 import { parsePageFilters } from "#lib/server/filters.ts";
+import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME } from "#lib/site.ts";
 import { error } from "@sveltejs/kit";
 import type { PageServerLoad } from "./$types";
 
@@ -63,5 +64,15 @@ export const load: PageServerLoad = async ({ url, locals, setHeaders }) => {
     memoStats: countMemoStats(all, today, publicOnly),
     tags: countTags(all, publicOnly),
     filters,
+    meta: {
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        url: new URL("/", url).href,
+        author: SITE_AUTHOR,
+      },
+    },
   };
 };

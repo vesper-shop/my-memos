@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { error } from "@sveltejs/kit";
 import { getMemo } from "#lib/server/memos/index.ts";
 import { memoSummary, memoTitle, memoUrl, siteOrigin } from "#lib/server/discovery/index.ts";
-import { SITE_NAME } from "#lib/site.ts";
+import { SITE_AUTHOR, SITE_NAME } from "#lib/site.ts";
 
 export const load = async ({ params, locals }: { params: { id: string }; locals: App.Locals }) => {
   const { id } = params;
@@ -43,6 +43,7 @@ export const load = async ({ params, locals }: { params: { id: string }; locals:
         mainEntityOfPage: canonical,
         datePublished: memo.createdAt,
         dateModified: memo.updatedAt,
+        author: SITE_AUTHOR,
         keywords: memo.tags,
         image: ogImage,
         articleBody: memo.content,

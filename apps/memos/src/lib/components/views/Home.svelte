@@ -429,8 +429,8 @@
             ? 'border-accent/50 bg-accent/10 text-accent'
             : 'border-accent/25 text-accent hover:bg-accent/8'}"
         >
-          <span class="opacity-50">#</span>{name}
-          <span class="opacity-50 font-mono text-[10px]">{count}</span>
+          <span class="opacity-90">#</span>{name}
+          <span class="opacity-90 font-mono text-[10px]">{count}</span>
         </button>
       {/each}
     </div>
@@ -474,7 +474,7 @@
     </div>
 
     <!-- JOURNAL + RAIL -->
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <main class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div class="min-w-0">
         {#if composerOpen}
           <div class="relative mb-4">
@@ -608,7 +608,7 @@
                       class="inline-flex items-center gap-0.5 px-2 py-px rounded-full text-xs
                         border border-accent/25 text-accent hover:bg-accent/8 transition-colors"
                     >
-                      <span class="opacity-50">#</span>{tag}
+                      <span class="opacity-90">#</span>{tag}
                     </button>
                   {/each}
                 </div>
@@ -760,7 +760,6 @@
           <Collapsible bind:open={pinnedOpen} class="mb-4">
             <CollapsibleTrigger
               class="pinned-trigger w-fit max-w-full rounded px-0.5 py-px font-mono text-xs leading-5 text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label={pinnedOpen ? "Collapse pinned memos" : "Expand pinned memos"}
             >
               <ChevronRight
                 size={14}
@@ -899,7 +898,7 @@
           </div>
         </div>
       </aside>
-    </div>
+    </main>
   </div>
 </div>
 
