@@ -61,7 +61,7 @@ export const load: PageServerLoad = async ({ url, locals, setHeaders }) => {
   return {
     memos,
     nextCursor,
-    activityMemos: listMemoActivity(all, publicOnly, activitySince()),
+    activity: listMemoActivity(all, publicOnly, activitySince()),
     memoStats: countMemoStats(all, today, publicOnly),
     tags: countTags(all, publicOnly),
     filters,

@@ -4,7 +4,6 @@ import type { RouteId, RouteParams } from "$app/types";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { z } from "zod";
 import { ISSUER, RESOURCE, type Owner } from "#lib/server/account.ts";
-import type { Memo } from "#lib/types.ts";
 
 const VESPER = "https://noted-this.date";
 const PAGE_SIZE = 2;
@@ -45,6 +44,20 @@ export function memoryKv() {
       const keys = names.slice(0, PAGE_SIZE).map((name) => ({ name }));
       const complete = names.length <= PAGE_SIZE;
       return { keys, list_complete: complete, cursor: complete ? "" : keys[keys.length - 1].name };
+    },
+  };
+}
+
+export function memoryCaches() {
+  const stored = new Set<string>();
+  return {
+    async open() {
+      return {
+        match: async (url: string) => (stored.has(url) ? new Response("stored") : null),
+        put: async (url: string) => {
+          stored.add(url);
+        },
+      };
     },
   };
 }
@@ -95,7 +108,7 @@ export interface Entry {
 
 const kv = memoryKv();
 const bucket = memoryBucket();
-const pending: Promise<Memo[]>[] = [];
+const pending: Promise<void>[] = [];
 
 export const OWNER_ID = "owner-id";
 export const env = { MEMOS_CACHE: kv, MEMOS_BUCKET: bucket, VESPER_TOKEN: "test-token", OWNER_ID };
@@ -113,13 +126,14 @@ export const accessToken = (sub: string, audience: string = RESOURCE) =>
     .setExpirationTime("5m")
     .sign(signing.privateKey);
 
-export function waitUntil(promise: Promise<Memo[]>) {
+export function waitUntil(promise: Promise<void>) {
   pending.push(promise);
 }
 
 export const vesper = {
   entries: new Array<Entry>(),
   tokens: new Map<string, string>(),
+  requests: new Array<string>(),
   registrations: 0,
 };
 
@@ -136,6 +150,7 @@ export function resetCloudflare() {
   bucket.objects.clear();
   pending.length = 0;
   vesper.entries = [];
+  vesper.requests = [];
   vesper.registrations = 0;
   vesper.tokens = new Map([["test-token", "owner"]]);
   web.clear();
@@ -179,6 +194,7 @@ const flag = (value: boolean | null, current: string | null) =>
 async function vesperRoute(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
+  vesper.requests.push(`${request.method} ${path}`);
   if (path === "/.well-known/oauth-authorization-server/api/auth") {
     return Response.json({
       authorization_endpoint: `${VESPER}/api/auth/authorize`,
@@ -231,6 +247,10 @@ async function vesperRoute(request: Request): Promise<Response> {
     return Response.json({ id: created.id }, { status: 201 });
   }
   const target = vesper.entries.find((item) => path === `/api/entries/${item.id}`);
+  if (target && request.method === "GET") {
+    const { body, ...meta } = target;
+    return Response.json({ meta, body, photos: [] });
+  }
   if (target && request.method === "PATCH") {
     const input = patchSchema.parse(await request.json());
     if (input.body !== null) target.body = input.body;

@@ -152,7 +152,7 @@ Some clients name the transport `http` instead of `streamable-http`; the URL is 
 
 ## Operational Notes
 
-- Vesper is canonical for memos. Lists come from one cached read of every memo in KV. The copy never expires: after 60 s the next request still gets it and refreshes it in the background, and a write through this site drops it, so only an empty cache waits for Vesper (one request per 50 memos).
+- Vesper is canonical for memos. Lists come from one cached read of every memo in KV. The copy never expires: after 60 s the next request still gets it and refreshes it in the background, at most once a minute per data center, and a write through this site updates only the memo it changed, so only an empty cache waits for Vesper (one request per 50 memos).
 - X post import depends on outbound HTTPS access to the public FxTwitter API. The integration sends only the numeric post ID and a descriptive user agent; it requires no secret or Cloudflare binding. Imported photos remain external and are stored as Markdown links in the memo body; image bytes are not proxied or copied to R2. FxTwitter failures create no memo.
 - The chat route reads `agent/PROMPT.md` and `agent/MEMORY.md` from `MEMOS_BUCKET`. Missing files degrade gracefully, but chat behavior will change.
 - Chat runs as a streaming HTTP invocation, not a Queue consumer. This deployment intentionally leaves `limits.cpu_ms` unset because it targets Workers Free, whose CPU ceiling is 10 ms per invocation; the 30-second default and configurable 5-minute maximum belong to Workers Paid. Model, Vesper, R2 and MCP I/O wait time does not consume CPU time, and the response stream keeps the HTTP invocation alive while the client remains connected.

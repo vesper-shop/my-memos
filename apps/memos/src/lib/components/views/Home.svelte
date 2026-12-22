@@ -55,7 +55,7 @@
   interface Props {
     memos: Memo[];
     nextCursor: string | null;
-    activityMemos: Memo[];
+    activity: string[];
     memoStats: MemoStats;
     tags: TagCount[];
     initialSearch: string;
@@ -75,7 +75,7 @@
   let {
     memos: initialMemos,
     nextCursor: initialCursor,
-    activityMemos,
+    activity,
     memoStats,
     tags,
     initialSearch,
@@ -161,17 +161,14 @@
       };
     }),
   );
+  const activityDays = $derived(
+    Map.groupBy(activity, (createdAt) => format(new Date(createdAt), "yyyy-MM-dd")),
+  );
   const heatingDays = $derived.by(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const start = new Date(today);
     start.setDate(today.getDate() - today.getDay() - (HEATING_WEEKS - 1) * 7);
-
-    const counts = new Map<string, number>();
-    for (const memo of activityMemos) {
-      const key = format(new Date(memo.createdAt), "yyyy-MM-dd");
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
 
     return Array.from({ length: HEATING_WEEKS * 7 }, (_, i) => {
       const d = new Date(start);
@@ -184,15 +181,15 @@
           month: "short",
           day: "numeric",
         }),
-        value: d <= today ? (counts.get(key) ?? 0) : 0,
+        value: d <= today ? (activityDays.get(key)?.length ?? 0) : 0,
       };
     });
   });
 
   const heatingStats = $derived([
-    { label: "entries", value: activityMemos.length },
+    { label: "entries", value: activity.length },
     { label: "tags in use", value: tags.length },
-    { label: "days written", value: groupByDay(activityMemos).length },
+    { label: "days written", value: activityDays.size },
   ]);
   const quote = $derived(QUOTES[new Date().getDate() % QUOTES.length]);
 

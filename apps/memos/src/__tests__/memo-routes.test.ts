@@ -1,18 +1,19 @@
+import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 import type { Owner } from "#lib/server/account.ts";
 import {
+  accessToken,
   cache,
   entry,
-  accessToken,
   fakeFetch,
   loadEvent,
+  memoryCaches,
   OWNER,
   OWNER_ID,
   request,
   requestEvent,
   resetCloudflare,
-  settle,
   vesper,
 } from "./fixtures/cloudflare";
 import { GET as listRoute, POST as createRoute } from "../routes/api/memos/+server";
@@ -56,6 +57,7 @@ const memoEvent = (id: string, init: RequestInit = {}, user: Owner | null = OWNE
 beforeEach(() => {
   resetCloudflare();
   vi.stubGlobal("fetch", fakeFetch);
+  vi.stubGlobal("caches", memoryCaches());
   vesper.entries = [
     entry(1, { tags: ["life"], body: "Memo 1" }),
     entry(2, { pinned: "2026-02-02T00:00:00.000Z" }),
@@ -102,28 +104,51 @@ describe("memo list API", () => {
     expect((await list("/api/memos?limit=0")).status).toBe(400);
     expect((await list("/api/memos?date=2026-02-30")).status).toBe(400);
   });
+});
 
-  it("serves the cached list and refreshes it in the background once stale", async () => {
-    await page("/api/memos");
-    vesper.entries.push(entry(7));
-    expect(ids((await page("/api/memos")).memos)).not.toContain("7");
+describe("memo list cache", () => {
+  const expire = () => {
     const stored = cache.values.get("vesper:memos");
     if (!stored) throw new Error("Expected cached memos.");
     stored.metadata = { at: 0 };
-    expect(ids((await page("/api/memos")).memos)).not.toContain("7");
+  };
+  const isolate = async () => {
+    vi.resetModules();
+    const { loadMemos } = await import("#lib/server/memos/repository.ts");
+    const { settle } = await import("./fixtures/cloudflare");
+    return { read: async () => ids(await loadMemos(env)), settle };
+  };
+
+  it("stale list refreshed in the background", async () => {
+    const { read, settle } = await isolate();
+    await read();
+    vesper.entries.push(entry(7));
+    await expect(read()).resolves.not.toContain("7");
+    expire();
+    await expect(read()).resolves.not.toContain("7");
     await settle();
-    expect(ids((await page("/api/memos")).memos)).toContain("7");
+    await expect(read()).resolves.toContain("7");
   });
 
-  it("refreshes a stale list once a minute", async () => {
-    await page("/api/memos");
-    vesper.entries.push(entry(7));
-    const stored = cache.values.get("vesper:memos");
-    if (!stored) throw new Error("Expected cached memos.");
-    stored.metadata = { at: 0 };
-    await page("/api/memos");
-    await settle();
-    expect(ids((await page("/api/memos")).memos)).not.toContain("7");
+  it("one refresh for a burst across isolates", async () => {
+    const isolates = [await isolate(), await isolate(), await isolate()];
+    await isolates[0].read();
+    const load = vesper.requests.length;
+    expire();
+    vesper.requests = [];
+    for (const { read } of isolates) await Promise.all([read(), read()]);
+    for (const { settle } of isolates) await settle();
+    expect(vesper.requests).toHaveLength(load);
+  });
+
+  it("previous list kept when Vesper refuses a refresh", async () => {
+    const { read, settle } = await isolate();
+    const before = await read();
+    expire();
+    vesper.tokens.clear();
+    await read();
+    await expect(settle()).rejects.toThrow("401");
+    await expect(read()).resolves.toEqual(before);
   });
 });
 
@@ -185,6 +210,20 @@ describe("memo writes", () => {
     expect((await deleteRoute(memoEvent(ID(1), { method: "DELETE" }, null))).status).toBe(401);
     expect((await deleteRoute(memoEvent(ID(1), { method: "DELETE" }))).status).toBe(204);
     expect((await deleteRoute(memoEvent(ID(1), { method: "DELETE" }))).status).toBe(404);
+  });
+
+  it("one entry read back after a write", async () => {
+    await page("/api/memos");
+    vesper.requests = [];
+    await patchRoute(memoEvent(ID(1), json("PATCH", { archived: true })));
+    await deleteRoute(memoEvent(ID(2), { method: "DELETE" }));
+    expect(vesper.requests).toEqual([
+      `PATCH /api/entries/${ID(1)}`,
+      `GET /api/entries/${ID(1)}`,
+      `DELETE /api/entries/${ID(2)}`,
+    ]);
+    expect(ids((await page("/api/memos", OWNER)).memos)).toEqual(["6", "3"]);
+    expect(ids((await page("/api/memos?archivedOnly=true", OWNER)).memos)).toEqual(["4", "1"]);
   });
 
   it("surfaces unexpected Vesper failures", async () => {

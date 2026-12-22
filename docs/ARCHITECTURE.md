@@ -157,9 +157,11 @@ avatar the header card shows. `/auth/sign-out` deletes the session. `locals.user
 
 Memos live in Vesper as entries without photos; this site keeps no copy. The repository reads the
 `all` and `archive` shelves from `/api/entries/documents`, turns each entry into a memo (its tags
-appended as the closing hashtag line) and caches the list in KV for 60 seconds. Lists, statistics,
-tag counts and Agent searches filter that list in memory. Creating, editing and deleting call
-Vesper's entries API and drop the cached list. Vesper tags new untagged memos itself when auto-tag
+appended as the closing hashtag line) and caches the list in KV. After 60 seconds the next request
+still gets the cached list and refreshes it in the background; a claim in the Cache API lets each data
+center refresh once a minute, however many isolates serve a burst. Lists, statistics, tag counts and
+Agent searches filter that list in memory. Creating, editing and deleting call Vesper's entries API,
+read the changed entry back and update only that memo in the cached list. Vesper tags new untagged memos itself when auto-tag
 is on in its settings.
 
 R2 keeps only `agent/PROMPT.md` and `agent/MEMORY.md`. KV keeps the owner
@@ -280,6 +282,6 @@ If these drift, the app may still compile but fail at runtime.
 ## Known Inconsistencies To Watch
 
 - `apps/memos/void.config.ts` is production-shaped rather than environment-sliced.
-- Every page load may read the whole memo list from Vesper when the 60-second KV cache is cold.
+- A page load reads the whole memo list from Vesper when the KV cache is empty.
 
 These do not block the current runtime, but they matter when changing deployment or storage behavior.

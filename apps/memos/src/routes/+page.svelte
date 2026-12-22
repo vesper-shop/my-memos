@@ -12,7 +12,7 @@
 <Home
   memos={data.memos}
   nextCursor={data.nextCursor}
-  activityMemos={data.activityMemos}
+  activity={data.activity}
   memoStats={data.memoStats}
   tags={data.tags}
   initialSearch={data.filters.search}

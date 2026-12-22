@@ -14,6 +14,7 @@ import type {
 
 const CACHE_KEY = "vesper:memos";
 const FRESH_MS = 60_000;
+const REFRESH_CLAIM = "https://memos.kawa.ee/refresh";
 // KV keeps serving the previous read for up to a minute after a refresh.
 let refreshedAt = 0;
 const CURSOR_VALUE_SEPARATOR = "|";
@@ -21,24 +22,39 @@ const ID_RE = /^[0-9a-f-]{36}$/;
 const SORT_VALUE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const DAY_MS = 86_400_000;
 
+const documentSchema = z.object({
+  meta: z.object({
+    id: z.string(),
+    occurred: z.string(),
+    visibility: z.enum(["private", "public"]),
+    pinned: z.string().nullable(),
+    favorite: z.string().nullable(),
+    archived: z.string().nullable(),
+    tags: z.array(z.string()),
+    photos: z.array(z.string()),
+  }),
+  body: z.string(),
+});
+
 const documentPageSchema = z.object({
-  documents: z.array(
-    z.object({
-      meta: z.object({
-        id: z.string(),
-        occurred: z.string(),
-        visibility: z.enum(["private", "public"]),
-        pinned: z.string().nullable(),
-        favorite: z.string().nullable(),
-        archived: z.string().nullable(),
-        tags: z.array(z.string()),
-        photos: z.array(z.string()),
-      }),
-      body: z.string(),
-    }),
-  ),
+  documents: z.array(documentSchema),
   next: z.string().nullable(),
 });
+
+function toMemo({ meta, body }: z.infer<typeof documentSchema>): Memo {
+  const at = new Date(meta.occurred).toISOString();
+  return {
+    id: meta.id,
+    content: replaceTrailingHashtags(body, meta.tags),
+    tags: meta.tags,
+    createdAt: at,
+    updatedAt: at,
+    visibility: meta.visibility,
+    pinned: meta.pinned !== null,
+    favorite: meta.favorite !== null,
+    archived: meta.archived !== null,
+  };
+}
 
 async function fetchShelf(env: AppEnv, shelf: "all" | "archive") {
   const memos: Memo[] = [];
@@ -48,21 +64,7 @@ async function fetchShelf(env: AppEnv, shelf: "all" | "archive") {
     const page = documentPageSchema.parse(
       await (await vesperFetch(env, `/api/entries/documents?${query}`)).json(),
     );
-    for (const { meta, body } of page.documents) {
-      if (meta.photos.length > 0) continue;
-      const at = new Date(meta.occurred).toISOString();
-      memos.push({
-        id: meta.id,
-        content: replaceTrailingHashtags(body, meta.tags),
-        tags: meta.tags,
-        createdAt: at,
-        updatedAt: at,
-        visibility: meta.visibility,
-        pinned: meta.pinned !== null,
-        favorite: meta.favorite !== null,
-        archived: meta.archived !== null,
-      });
-    }
+    memos.push(...page.documents.filter(({ meta }) => meta.photos.length === 0).map(toMemo));
     before = page.next;
   } while (before);
   return memos;
@@ -78,21 +80,46 @@ async function refreshMemos(env: AppEnv) {
   return memos;
 }
 
-export async function loadMemos(env: AppEnv): Promise<Memo[]> {
-  const { value, metadata } = await env.MEMOS_CACHE.getWithMetadata<Memo[], { at: number }>(
-    CACHE_KEY,
-    "json",
+// A burst of visitors spreads over many isolates; the first to claim a data center refreshes for all.
+async function refreshOnce(env: AppEnv) {
+  const claims = await caches.open("memos");
+  if (await claims.match(REFRESH_CLAIM)) return;
+  await claims.put(
+    REFRESH_CLAIM,
+    new Response("claimed", { headers: { "cache-control": "max-age=60" } }),
   );
+  await refreshMemos(env);
+}
+
+const readCache = (env: AppEnv) =>
+  env.MEMOS_CACHE.getWithMetadata<Memo[], { at: number }>(CACHE_KEY, "json");
+
+export async function loadMemos(env: AppEnv): Promise<Memo[]> {
+  const { value, metadata } = await readCache(env);
   if (value === null) return refreshMemos(env);
   const now = Date.now();
   if ((metadata === null || now - metadata.at > FRESH_MS) && now - refreshedAt > FRESH_MS) {
     refreshedAt = now;
-    waitUntil(refreshMemos(env));
+    waitUntil(refreshOnce(env));
   }
   return value;
 }
 
-export const forgetMemos = (env: AppEnv) => env.MEMOS_CACHE.delete(CACHE_KEY);
+async function editCache(env: AppEnv, edit: (memos: Memo[]) => Memo[]) {
+  const { value, metadata } = await readCache(env);
+  if (value !== null)
+    await env.MEMOS_CACHE.put(CACHE_KEY, JSON.stringify(edit(value)), { metadata });
+}
+
+export async function reloadMemo(env: AppEnv, id: string): Promise<Memo> {
+  const response = await vesperFetch(env, `/api/entries/${id}`);
+  const memo = toMemo(documentSchema.parse(await response.json()));
+  await editCache(env, (memos) => [memo, ...memos.filter((other) => other.id !== id)]);
+  return memo;
+}
+
+export const dropMemo = (env: AppEnv, id: string) =>
+  editCache(env, (memos) => memos.filter((memo) => memo.id !== id));
 
 function encodeCursor(pinned: boolean, sortValue: string, id: string): string {
   return btoa([pinned ? "1" : "0", sortValue, id].join(CURSOR_VALUE_SEPARATOR));
@@ -158,10 +185,10 @@ export async function listPublicMemos(env: AppEnv, limit: number): Promise<Memo[
     .slice(0, limit);
 }
 
-export function listMemoActivity(memos: Memo[], publicOnly: boolean, since: string): Memo[] {
+export function listMemoActivity(memos: Memo[], publicOnly: boolean, since: string): string[] {
   return live(memos, publicOnly)
-    .filter((memo) => memo.createdAt >= since)
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    .map((memo) => memo.createdAt)
+    .filter((createdAt) => createdAt >= since);
 }
 
 export function countTags(memos: Memo[], publicOnly = false): TagCount[] {

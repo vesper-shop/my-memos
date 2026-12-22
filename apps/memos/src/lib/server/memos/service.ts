@@ -4,7 +4,14 @@ import { vesperFetch } from "#lib/server/vesper.ts";
 import type { Memo, TagCount } from "#lib/types.ts";
 import { deleteMemoOgImagesKv } from "#lib/server/og/cache.ts";
 import { extractTags } from "#lib/utils/tags.ts";
-import { countTags, filterAgentMemos, findMemo, forgetMemos, loadMemos } from "./repository";
+import {
+  countTags,
+  dropMemo,
+  filterAgentMemos,
+  findMemo,
+  loadMemos,
+  reloadMemo,
+} from "./repository";
 import type { AgentMemoFilters, AgentMemoResult, CreateMemoInput, UpdateMemoInput } from "./types";
 import { MemoError } from "./types";
 
@@ -45,10 +52,7 @@ export async function createMemo(env: AppEnv, input: CreateMemoInput): Promise<M
     }),
   });
   const { id } = createdSchema.parse(await response.json());
-  await forgetMemos(env);
-  const memo = await findMemo(env, id);
-  if (!memo) throw new MemoError("not_found", `Memo not found after creating it: ${id}`);
-  return memo;
+  return reloadMemo(env, id);
 }
 
 export async function updateMemo(env: AppEnv, id: string, input: UpdateMemoInput): Promise<Memo> {
@@ -71,15 +75,12 @@ export async function updateMemo(env: AppEnv, id: string, input: UpdateMemoInput
       archived: input.archived,
     }),
   });
-  await forgetMemos(env);
-  const updated = await findMemo(env, id);
-  if (!updated) throw new MemoError("not_found", `Memo not found: ${id}`);
-  return updated;
+  return reloadMemo(env, id);
 }
 
 export async function deleteMemo(env: AppEnv, id: string): Promise<void> {
   if (!(await findMemo(env, id))) throw new MemoError("not_found", `Memo not found: ${id}`);
   await deleteMemoOgImagesKv(env.MEMOS_CACHE, id);
   await vesperFetch(env, `/api/entries/${id}`, { method: "DELETE" });
-  await forgetMemos(env);
+  await dropMemo(env, id);
 }
