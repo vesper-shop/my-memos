@@ -16,4 +16,5 @@
     "font-mono text-sm leading-relaxed text-foreground",
     extraClass,
   )}
-  {...rest}>{@render children?.()}</pre>
+  {...rest}
+  >{@render children?.()}</pre>

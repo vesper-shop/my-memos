@@ -441,9 +441,7 @@
         placeholder="Search memos..."
         value={activeSearch}
         oninput={(e) => syncSearch((e.target as HTMLInputElement).value)}
-        class="w-full h-9 pl-9 pr-17 rounded border border-border bg-background text-sm
-          text-foreground placeholder:text-muted-foreground outline-none
-          focus:border-accent transition-colors"
+        class="w-full h-9 pl-9 pr-17 rounded border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors"
       />
       {#if hasSearch}
         <button
@@ -500,9 +498,9 @@
                   {visLabel}
                 </Button>
                 <span class="flex-1"></span>
-                <span class="text-xs text-muted-foreground opacity-50 hidden sm:inline"
-                  >Cmd+Enter</span
-                >
+                <span class="text-xs text-muted-foreground opacity-50 hidden sm:inline">
+                  Cmd+Enter
+                </span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -544,9 +542,7 @@
           <button
             type="button"
             onclick={() => (composerOpen = true)}
-            class="w-full text-left px-4 py-3 rounded border border-dashed border-border
-              text-muted-foreground font-serif text-sm italic
-              hover:border-accent/40 hover:bg-muted transition-colors mb-4"
+            class="w-full text-left px-4 py-3 rounded border border-dashed border-border text-muted-foreground font-serif text-sm italic hover:border-accent/40 hover:bg-muted transition-colors mb-4"
           >
             <span class="text-accent mr-1.5"><Pencil size={11} class="inline -mt-0.5" /></span>
             A line for the notebook -- click to write...
@@ -566,7 +562,7 @@
         {/if}
 
         {#snippet renderMemo(memo: Memo)}
-          {@const isEditing = edit.editingId === memo.id}
+          {const isEditing = $derived(edit.editingId === memo.id)}
           <div>
             <p class="font-mono text-[11px] text-muted-foreground tracking-wide mb-1">
               {timeOnly(sortByUpdated ? memo.updatedAt : memo.createdAt)} · {memo.visibility}
@@ -579,8 +575,7 @@
             >
               {#if memo.pinned && !isEditing}
                 <span
-                  class="inline-flex items-center gap-1 mb-1.5 font-mono text-[10px] uppercase tracking-widest
-                    text-accent px-1.5 py-px rounded border border-accent/30"
+                  class="inline-flex items-center gap-1 mb-1.5 font-mono text-[10px] uppercase tracking-widest text-accent px-1.5 py-px rounded border border-accent/30"
                 >
                   <Star size={8} fill="currentColor" />pinned
                 </span>
@@ -602,8 +597,7 @@
                     <button
                       type="button"
                       onclick={() => toggleTag(tag)}
-                      class="inline-flex items-center gap-0.5 px-2 py-px rounded-full text-xs
-                        border border-accent/25 text-accent hover:bg-accent/8 transition-colors"
+                      class="inline-flex items-center gap-0.5 px-2 py-px rounded-full text-xs border border-accent/25 text-accent hover:bg-accent/8 transition-colors"
                     >
                       <span class="opacity-90">#</span>{tag}
                     </button>
@@ -612,8 +606,7 @@
               {/if}
 
               <div
-                class="mt-2.5 pt-2.5 border-t border-border overflow-x-auto
-                  memo-hover-actions transition-opacity"
+                class="mt-2.5 pt-2.5 border-t border-border overflow-x-auto memo-hover-actions transition-opacity"
               >
                 <div class="flex items-center gap-1 min-w-max">
                   {#if isEditing}
@@ -631,11 +624,14 @@
                       class="gap-1.5 font-normal text-muted-foreground"
                       onclick={() =>
                         (edit.editVisibility =
-                          edit.editVisibility === "public" ? "private" : "public")}
+                          edit.editVisibility === "public" ? "private" : "public")
+                      }
                     >
-                      {#if edit.editVisibility === "public"}<Globe size={11} />{:else}<Lock
-                          size={11}
-                        />{/if}
+                      {#if edit.editVisibility === "public"}
+                        <Globe size={11} />
+                      {:else}
+                        <Lock size={11} />
+                      {/if}
                       {edit.editVisibility === "public" ? "Public" : "Private"}
                     </Button>
                     <Button
@@ -674,9 +670,9 @@
                         title={memo.favorite ? "Unfavorite memo" : "Favorite memo"}
                       >
                         <Heart size={12} fill={memo.favorite ? "currentColor" : "none"} />
-                        <span class="hidden sm:inline"
-                          >{memo.favorite ? "Unfavorite" : "Favorite"}</span
-                        >
+                        <span class="hidden sm:inline">
+                          {memo.favorite ? "Unfavorite" : "Favorite"}
+                        </span>
                       </Button>
                       <Button
                         variant="ghost"
@@ -697,20 +693,18 @@
                         aria-label="Archive memo"
                         title="Archive memo"
                       >
-                        <Archive size={12} /><span class="hidden sm:inline"
-                          >{changes.isPending(memo.id, "archive")
-                            ? "Archiving..."
-                            : "Archive"}</span
-                        >
+                        <Archive size={12} /><span class="hidden sm:inline">
+                          {changes.isPending(memo.id, "archive") ? "Archiving..." : "Archive"}
+                        </span>
                       </Button>
                     {/if}
                     <Button
                       variant="ghost"
                       size="sm"
                       class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
-                      title={memo.visibility === "private"
-                        ? "Only accessible to you"
-                        : "Share memo"}
+                      title={
+                        memo.visibility === "private" ? "Only accessible to you" : "Share memo"
+                      }
                       aria-label={memo.visibility === "public" ? "Share memo" : "Copy memo link"}
                       onclick={() => {
                         const url = `${window.location.origin}/memo/${memo.id}`;
@@ -724,9 +718,9 @@
                           });
                       }}
                     >
-                      <Share2 size={12} /><span class="hidden sm:inline"
-                        >{memo.visibility === "public" ? "Share" : "Copy link"}</span
-                      >
+                      <Share2 size={12} /><span class="hidden sm:inline">
+                        {memo.visibility === "public" ? "Share" : "Copy link"}
+                      </span>
                     </Button>
                     {#if page.data.user}
                       <Button
@@ -781,35 +775,11 @@
         {/if}
 
         {#if !showCardResults}
-          <div class="hidden sm:block">
-            <Timeline groups={timelineContent}>
-              {#snippet children(memo: Memo)}
-                {@render renderMemo(memo)}
-              {/snippet}
-            </Timeline>
-          </div>
-
-          <div class="space-y-6 sm:hidden">
-            {#each timelineContent as group (group.key)}
-              <section>
-                <div class="flex items-baseline gap-2 px-1 mb-2">
-                  <span class="font-serif text-[1.0625rem] font-semibold text-foreground">
-                    {group.heading}
-                  </span>
-                  <span
-                    class="font-mono text-[11px] uppercase tracking-widest text-muted-foreground"
-                  >
-                    {group.subLabel}
-                  </span>
-                </div>
-                <div class="space-y-1">
-                  {#each group.items as memo (memo.id)}
-                    {@render renderMemo(memo)}
-                  {/each}
-                </div>
-              </section>
-            {/each}
-          </div>
+          <Timeline groups={timelineContent}>
+            {#snippet children(memo: Memo)}
+              {@render renderMemo(memo)}
+            {/snippet}
+          </Timeline>
         {/if}
 
         {#if filtered.length === 0 && !composerOpen}
@@ -865,9 +835,7 @@
               placeholder="Search..."
               value={activeSearch}
               oninput={(e) => syncSearch((e.target as HTMLInputElement).value)}
-              class="w-full h-8 pl-7 pr-15 rounded border border-border bg-muted text-sm
-                text-foreground placeholder:text-muted-foreground outline-none
-                focus:border-accent focus:bg-background transition-colors"
+              class="w-full h-8 pl-7 pr-15 rounded border border-border bg-muted text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent focus:bg-background transition-colors"
             />
             {#if hasSearch}
               <button
@@ -903,9 +871,9 @@
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Delete this memo?</DialogTitle>
-      <DialogDescription
-        >This action cannot be undone. The memo will be permanently removed.</DialogDescription
-      >
+      <DialogDescription>
+        This action cannot be undone. The memo will be permanently removed.
+      </DialogDescription>
     </DialogHeader>
     <DialogFooter>
       <Button variant="outline" onclick={del.cancel} disabled={del.isDeleting}>Cancel</Button>

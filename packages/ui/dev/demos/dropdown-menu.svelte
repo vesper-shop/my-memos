@@ -78,9 +78,9 @@
           <DropdownMenuItem onclick={() => (lastAction = "Settings")}>Settings</DropdownMenuItem>
           <DropdownMenuItem onclick={() => (lastAction = "Billing")}>Billing</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onclick={() => (lastAction = "Sign out")}
-            >Sign out</DropdownMenuItem
-          >
+          <DropdownMenuItem destructive onclick={() => (lastAction = "Sign out")}>
+            Sign out
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -95,9 +95,9 @@
           <DropdownMenuItem onclick={() => (lastAction = "Duplicate")}>Duplicate</DropdownMenuItem>
           <DropdownMenuItem onclick={() => (lastAction = "Archive")}>Archive</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onclick={() => (lastAction = "Delete")}
-            >Delete</DropdownMenuItem
-          >
+          <DropdownMenuItem destructive onclick={() => (lastAction = "Delete")}>
+            Delete
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

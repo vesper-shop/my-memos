@@ -43,6 +43,7 @@ export default defineConfig(({ command, mode }) => ({
   ],
   server: { allowedHosts: true },
   test: {
+    include: ["src/**/*.test.ts"],
     alias: {
       "cloudflare:workers": fileURLToPath(
         new URL("src/__tests__/fixtures/cloudflare.ts", import.meta.url),
@@ -57,6 +58,12 @@ export default defineConfig(({ command, mode }) => ({
   },
   build: { rolldownOptions: { external: [/\.wasm$/] } },
   ssr: {
+    // adapter-cloudflare pre-bundles server dependencies in dev. A bundled copy of SvelteKit breaks
+    // redirect() and error(), and dependencies found after startup reload the server mid-request.
+    optimizeDeps: {
+      entries: ["src/hooks.server.ts", "src/routes/**/+*.{svelte,ts}"],
+      exclude: ["@sveltejs/kit"],
+    },
     target: "webworker",
     resolve: {
       conditions: ["workerd", "node"],

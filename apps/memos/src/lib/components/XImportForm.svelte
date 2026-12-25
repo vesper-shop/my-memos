@@ -48,9 +48,7 @@
       autocomplete="off"
       placeholder="Paste an X post URL..."
       aria-label="X post URL"
-      class="min-w-0 flex-1 h-9 px-3 rounded border border-border bg-background text-sm
-        text-foreground placeholder:text-muted-foreground outline-none
-        focus:border-accent transition-colors"
+      class="min-w-0 flex-1 h-9 px-3 rounded border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors"
     />
     <Button
       type="button"

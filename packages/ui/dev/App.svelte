@@ -64,7 +64,7 @@
   </aside>
   <main class="canvas">
     {#if active}
-      {@const DemoComponent = active.Component}
+      {const DemoComponent = $derived(active.Component)}
       <DemoComponent />
     {:else}
       <p class="empty">No demos yet — add a file to dev/demos/</p>

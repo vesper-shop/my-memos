@@ -57,27 +57,35 @@
         <ChatThread class="flex-1 min-h-0 overflow-y-auto pt-4">
           {#each chat.messages as msg (msg.id)}
             {#if msg.role === "assistant"}
-              {@const msgText = msg.steps
-                .flatMap((step) =>
-                  step.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])),
-                )
-                .join("\n")
-                .trim()}
+              {const msgText = $derived(
+                msg.steps
+                  .flatMap((step) =>
+                    step.parts.flatMap((part) => (part.type === "text" ? [part.text] : [])),
+                  )
+                  .join("\n")
+                  .trim(),
+              )}
               <ChatMessage
                 role="assistant"
                 avatarSrc="/favicon.png"
-                typing={isStreaming &&
+                typing={
+                  isStreaming &&
                   msg === chat.messages[chat.messages.length - 1] &&
-                  !msg.steps.at(-1)?.parts.length}
+                  !msg.steps.at(-1)?.parts.length
+                }
               >
                 {#if msg.steps.length}
                   <div class="flex flex-col gap-2">
                     {#each msg.steps as step, stepIndex (stepIndex)}
                       {#each step.parts as part, partIndex (partIndex)}
                         {#if part.type === "tool"}
-                          {#if part.toolName === "search_memos" && part.state === "output-available"}
+                          {#if
+                            part.toolName === "search_memos" && part.state === "output-available"
+                          }
                             <MemoSearchResults output={part.output} />
-                          {:else if VISUAL_TOOLS.has(part.toolName) && part.state !== "output-error"}
+                          {:else if
+                            VISUAL_TOOLS.has(part.toolName) && part.state !== "output-error"
+                          }
                             <VisualCard {part} streaming={part.state !== "output-available"} />
                           {:else}
                             <Collapsible>
@@ -90,14 +98,19 @@
                                   class="tool-chevron shrink-0 transition-transform duration-150"
                                 />
                                 <code class="text-foreground">{part.toolName}</code>
-                                <span class="min-w-0 truncate"
-                                  >{part.state.replaceAll("-", " ")}</span
-                                >
+                                <span class="min-w-0 truncate">
+                                  {part.state.replaceAll("-", " ")}
+                                </span>
                               </CollapsibleTrigger>
 
                               <CollapsibleContent class="ml-5 mt-1 border-l border-border pl-3">
                                 <div class="flex flex-col gap-2 pb-1">
-                                  {#if part.input && typeof part.input === "object" && !Array.isArray(part.input) && Object.keys(part.input).length}
+                                  {#if
+                                    part.input &&
+                                    typeof part.input === "object" &&
+                                    !Array.isArray(part.input) &&
+                                    Object.keys(part.input).length
+                                  }
                                     <div class="tool-detail">
                                       <span>arguments</span>
                                       <pre>{JSON.stringify(part.input, null, 2)}</pre>
@@ -106,9 +119,11 @@
                                   {#if part.state === "output-available"}
                                     <div class="tool-detail">
                                       <span>result</span>
-                                      <pre>{typeof part.output === "string"
+                                      <pre>{
+                                        typeof part.output === "string"
                                           ? part.output
-                                          : JSON.stringify(part.output, null, 2)}</pre>
+                                          : JSON.stringify(part.output, null, 2)
+                                      }</pre>
                                     </div>
                                   {:else if part.state === "output-error"}
                                     <div class="tool-detail">

@@ -92,14 +92,15 @@
         my memos
         <span class="absolute left-0 -bottom-1.75 h-0.75 w-13 rounded-sm bg-accent"></span>
       </span>
-      <span class="font-serif text-sm text-muted-foreground pb-0.5 hidden lg:inline"
-        >私のノート</span
-      >
+      <span class="font-serif text-sm text-muted-foreground pb-0.5 hidden lg:inline">
+        私のノート
+      </span>
       {#if memoStats && memoStats.total > 0}
         <span class="font-mono text-xs text-muted-foreground pt-0.5 hidden lg:inline">
           <strong class="text-foreground font-semibold">{memoStats.total}</strong> entries
           {#if memoStats.today > 0}
-            &nbsp;·&nbsp;<strong class="text-foreground font-semibold">{memoStats.today}</strong> today
+            &nbsp;·&nbsp;<strong class="text-foreground font-semibold">{memoStats.today}</strong>
+            today
           {/if}
         </span>
       {/if}
@@ -110,7 +111,7 @@
     <!-- nav -->
     <nav class="flex gap-1 lg:pr-3 lg:mr-1 lg:border-r lg:border-border">
       {#each NAV_ITEMS as { href, label, Icon, requiresAuth } (href)}
-        {@const active = page.url.pathname === href}
+        {const active = $derived(page.url.pathname === href)}
         <button
           type="button"
           onclick={() => handleNav(href, requiresAuth)}

@@ -147,17 +147,16 @@
               {monthLabel(monthKey)}
             </h2>
             <div class="flex-1 h-px bg-border"></div>
-            <span class="font-mono text-[11px] text-muted-foreground shrink-0"
-              >{items.length} entries</span
-            >
+            <span class="font-mono text-[11px] text-muted-foreground shrink-0">
+              {items.length} entries
+            </span>
           </div>
 
           <!-- Entries -->
           <div class="space-y-2">
             {#each items as memo (memo.id)}
               <div
-                class="group px-3.5 py-3 rounded-md
-                  border border-transparent hover:border-border hover:bg-muted transition-colors"
+                class="group px-3.5 py-3 rounded-md border border-transparent hover:border-border hover:bg-muted transition-colors"
               >
                 <!-- Meta row -->
                 <div class="flex items-center gap-2 mb-1.5">
@@ -181,8 +180,7 @@
                       <button
                         type="button"
                         onclick={() => toggleTag(tag)}
-                        class="inline-flex items-center gap-0.5 px-2 py-px rounded-full text-[11px]
-                          border border-accent/25 text-accent hover:bg-accent/8 transition-colors"
+                        class="inline-flex items-center gap-0.5 px-2 py-px rounded-full text-[11px] border border-accent/25 text-accent hover:bg-accent/8 transition-colors"
                       >
                         <span class="opacity-50">#</span>{tag}
                       </button>
@@ -192,8 +190,7 @@
 
                 <!-- Hover actions -->
                 <div
-                  class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-border
-                    memo-hover-actions transition-opacity"
+                  class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-border memo-hover-actions transition-opacity"
                 >
                   <Button
                     variant="outline"
@@ -245,9 +242,9 @@
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Permanently delete this memo?</DialogTitle>
-      <DialogDescription
-        >This action cannot be undone. The memo will be permanently removed.</DialogDescription
-      >
+      <DialogDescription>
+        This action cannot be undone. The memo will be permanently removed.
+      </DialogDescription>
     </DialogHeader>
     <DialogFooter>
       <Button variant="outline" onclick={del.cancel} disabled={del.isDeleting}>Cancel</Button>

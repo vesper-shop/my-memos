@@ -60,8 +60,10 @@
     {#if node.kind === "file" && baseUrl}
       <a
         class="text-inherit no-underline hover:underline hover:underline-offset-[3px]"
-        href={baseUrl + "/" + node.path}>{node.name}</a
+        href={baseUrl + "/" + node.path}
       >
+        {node.name}
+      </a>
     {:else}
       {node.name}
     {/if}

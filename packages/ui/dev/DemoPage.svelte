@@ -59,19 +59,22 @@
             <tr>
               <td
                 style="{cellStyle} font-family: var(--font-mono); font-size: 12px; color: var(--color-accent); white-space: nowrap;"
-                >{p.name}</td
               >
+                {p.name}
+              </td>
               <td
                 style="{cellStyle} font-family: var(--font-mono); font-size: 12px; color: var(--color-foreground);"
-                >{p.type}</td
               >
+                {p.type}
+              </td>
               <td
                 style="{cellStyle} font-family: var(--font-mono); font-size: 12px; color: var(--color-muted-foreground); white-space: nowrap;"
-                >{p.default ?? "—"}</td
               >
-              <td style="{cellStyle} font-size: 13px; color: var(--color-foreground);"
-                >{p.description}</td
-              >
+                {p.default ?? "—"}
+              </td>
+              <td style="{cellStyle} font-size: 13px; color: var(--color-foreground);">
+                {p.description}
+              </td>
             </tr>
           {/each}
         </tbody>
@@ -91,7 +94,8 @@
         Usage
       </p>
       <pre
-        style="background: var(--color-muted); border: 1px solid var(--color-border); border-radius: 6px; padding: 16px 20px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: var(--color-foreground); overflow-x: auto; margin: 0;"><code
+        style="background: var(--color-muted); border: 1px solid var(--color-border); border-radius: 6px; padding: 16px 20px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: var(--color-foreground); overflow-x: auto; margin: 0;"
+      ><code
           >{usage.trim()}</code
         ></pre>
     </section>

@@ -111,8 +111,10 @@
           color:{variant === v ? 'var(--color-foreground)' : 'var(--color-muted-foreground)'};
           box-shadow:{variant === v ? 'var(--shadow-xs)' : 'none'};
           transition:background var(--duration-fast), color var(--duration-fast);
-        ">{v}</button
+        "
       >
+        {v}
+      </button>
     {/each}
   </div>
 </div>
@@ -154,7 +156,13 @@
 
         <!-- nav -->
         <nav style="padding:0 12px; display:flex; flex-direction:column; gap:2px;">
-          {#each [["home", "Home"], ["archive", "Archive"], ["chat", "Chat"]] as [id, label]}
+          {#each
+            [
+              ["home", "Home"],
+              ["archive", "Archive"],
+              ["chat", "Chat"],
+            ] as [id, label]
+          }
             <button
               style="
               display:flex; align-items:center; gap:10px; height:32px; padding:0 10px;
@@ -163,8 +171,10 @@
                 : 'transparent'};
               color:{id === 'home' ? 'var(--color-accent)' : 'var(--color-muted-foreground)'};
               border:none; cursor:pointer; font-size:13px; text-align:left;
-            ">{label}</button
+            "
             >
+              {label}
+            </button>
           {/each}
         </nav>
 
@@ -223,8 +233,10 @@
               height:28px; padding:0 10px; border-radius:var(--radius-md);
               background:transparent; border:1px solid var(--color-border);
               font-size:12px; color:var(--color-muted-foreground); cursor:pointer;
-            ">🔒 Private</button
+            "
             >
+              🔒 Private
+            </button>
             <span style="flex:1;"></span>
             <span style="font-family:var(--font-mono); font-size:11px; opacity:0.45;">⌘ Enter</span>
             <button
@@ -232,8 +244,10 @@
               height:28px; padding:0 12px; border-radius:var(--radius-md);
               background:var(--color-accent); color:var(--color-accent-foreground);
               border:none; font-size:12px; font-weight:500; cursor:pointer;
-            ">Save</button
+            "
             >
+              Save
+            </button>
           </div>
         </div>
 
@@ -261,8 +275,10 @@
                   margin-left:auto; padding:2px 8px; border-radius:var(--radius-full);
                   background:var(--color-accent); color:var(--color-accent-foreground);
                   font-size:11px; font-weight:500;
-                ">pinned</span
+                "
                 >
+                  pinned
+                </span>
               {/if}
             </div>
             <div style="font-size:14px; line-height:1.55;">{m.content.replace(/\*/g, "")}</div>
@@ -275,8 +291,10 @@
                     padding:1.5px 8px; border-radius:var(--radius-full);
                     border:1px solid color-mix(in srgb,var(--color-accent) 25%,transparent);
                     color:var(--color-accent); font-size:11px;
-                  "><span style="opacity:0.5;">#</span>{t}</span
+                  "
                   >
+                    <span style="opacity:0.5;">#</span>{t}
+                  </span>
                 {/each}
               </div>
             {/if}
@@ -329,8 +347,10 @@
                 style="
                 font-family:var(--font-serif); font-size:14px;
                 color:var(--color-muted-foreground); padding-bottom:3px;
-              ">私のノート</span
+              "
               >
+                私のノート
+              </span>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px;">
@@ -340,7 +360,13 @@
               border-right:1px solid var(--color-border);
             "
             >
-              {#each [["home", "Home", true], ["archive", "Archive", false], ["chat", "Chat", false]] as [, label, active]}
+              {#each
+                [
+                  ["home", "Home", true],
+                  ["archive", "Archive", false],
+                  ["chat", "Chat", false],
+                ] as [, label, active]
+              }
                 <button
                   style="
                   text-decoration:none; font-size:12.5px; padding:4px 9px;
@@ -350,8 +376,10 @@
                     ? 'color-mix(in srgb,var(--color-accent) 10%,transparent)'
                     : 'transparent'};
                   cursor:pointer;
-                ">{label}</button
+                "
                 >
+                  {label}
+                </button>
               {/each}
             </nav>
             <span
@@ -378,8 +406,10 @@
             font-family:var(--font-mono); font-size:10px; letter-spacing:0.12em;
             text-transform:uppercase; color:var(--color-muted-foreground);
             padding:4px 8px 4px 0; align-self:center; flex-shrink:0;
-          ">tags</span
+          "
           >
+            tags
+          </span>
           {#each TAGS as t (t.name)}
             <span
               style="
@@ -390,9 +420,9 @@
             "
             >
               <span style="opacity:0.5;">#</span>{t.name}
-              <span style="opacity:0.5; font-family:var(--font-mono); font-size:10.5px;"
-                >{t.count}</span
-              >
+              <span style="opacity:0.5; font-family:var(--font-mono); font-size:10.5px;">
+                {t.count}
+              </span>
             </span>
           {/each}
         </div>
@@ -410,7 +440,7 @@
             ></div>
 
             {#each grouped as [day, items], gi (day)}
-              {@const label = dayLabel(day)}
+              {const label = $derived(dayLabel(day))}
               <!-- day marker -->
               <div style="display:flex; align-items:center; gap:14px; padding:14px 0 8px;">
                 <div
@@ -426,15 +456,17 @@
                 "
                 ></div>
                 <div style="display:flex; align-items:baseline; gap:12px;">
-                  <span style="font-family:var(--font-serif); font-size:17px; font-weight:600;"
-                    >{label.h}</span
-                  >
+                  <span style="font-family:var(--font-serif); font-size:17px; font-weight:600;">
+                    {label.h}
+                  </span>
                   <span
                     style="
                     font-family:var(--font-mono); font-size:11px; letter-spacing:0.08em;
                     text-transform:uppercase; color:var(--color-muted-foreground);
-                  ">{label.sub}</span
+                  "
                   >
+                    {label.sub}
+                  </span>
                 </div>
               </div>
 
@@ -504,8 +536,10 @@
                           font-family:var(--font-mono); font-size:10px; text-transform:uppercase; letter-spacing:0.08em;
                           color:var(--color-accent); padding:1px 6px; border-radius:var(--radius-sm);
                           border:1px solid color-mix(in srgb,var(--color-accent) 30%,transparent);
-                        ">★ pinned</span
+                        "
                         >
+                          ★ pinned
+                        </span>
                       {/if}
                       <div style="font-size:14px; line-height:1.6;">
                         {m.content.replace(/\*/g, "")}
@@ -518,8 +552,10 @@
                               padding:1.5px 8px; border-radius:var(--radius-full);
                               border:1px solid color-mix(in srgb,var(--color-accent) 25%,transparent);
                               color:var(--color-accent); font-size:11px;
-                            ">#&thinsp;{t}</span
+                            "
                             >
+                              #&thinsp;{t}
+                            </span>
                           {/each}
                         </div>
                       {/if}
@@ -558,8 +594,10 @@
               <span
                 style="
                 display:block; font-size:11.5px; color:var(--color-muted-foreground); margin-top:8px;
-              ">蘇芳色 — suou-iro</span
+              "
               >
+                蘇芳色 — suou-iro
+              </span>
             </div>
 
             <!-- streak -->
@@ -588,7 +626,13 @@
                 {/each}
               </div>
               <div style="display:flex; flex-direction:column; gap:5px; margin-top:14px;">
-                {#each [["entries", MEMOS.length], ["tags in use", TAGS.length], ["days written", grouped.length]] as [lbl, val]}
+                {#each
+                  [
+                    ["entries", MEMOS.length],
+                    ["tags in use", TAGS.length],
+                    ["days written", grouped.length],
+                  ] as [lbl, val]
+                }
                   <div style="display:flex; justify-content:space-between; font-size:12.5px;">
                     <span style="color:var(--color-muted-foreground);">{lbl}</span>
                     <span style="font-family:var(--font-mono);">{val}</span>
@@ -617,8 +661,10 @@
                   style="
                   position:absolute; left:10px; top:50%; transform:translateY(-50%);
                   color:var(--color-muted-foreground); font-size:13px;
-                ">⌕</span
+                "
                 >
+                  ⌕
+                </span>
                 <input
                   placeholder="Search…"
                   style="
@@ -644,7 +690,30 @@
   margin-top:24px; display:grid; grid-template-columns:1fr 1fr; gap:16px;
 "
 >
-  {#each [{ label: "old", items: ["240 px 固定 sidebar", "垂直 tag 列表", "顶部 composer 卡片", "卡片列表", "纯 sans 正文"] }, { label: "new", items: ["无 sidebar — masthead 横跨全宽", "横向 tag 滚动条", "composer 嵌入 today 节点", "timeline 纵轴日志布局", "右侧 sticky rail (引言 / streak / search)"] }] as { label, items }}
+  {#each
+    [
+      {
+        label: "old",
+        items: [
+          "240 px 固定 sidebar",
+          "垂直 tag 列表",
+          "顶部 composer 卡片",
+          "卡片列表",
+          "纯 sans 正文",
+        ],
+      },
+      {
+        label: "new",
+        items: [
+          "无 sidebar — masthead 横跨全宽",
+          "横向 tag 滚动条",
+          "composer 嵌入 today 节点",
+          "timeline 纵轴日志布局",
+          "右侧 sticky rail (引言 / streak / search)",
+        ],
+      },
+    ] as { label, items }
+  }
     <div
       style="
       border:1px solid {label === 'new'

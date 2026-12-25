@@ -26,7 +26,7 @@
 
   {#each groups as group, gi (group.key)}
     <div class="timeline-day">
-      <div class="timeline-dot" class:today={group.isToday}></div>
+      <div class={["timeline-dot", { today: group.isToday }]}></div>
       <div class="timeline-day-label">
         <span class="timeline-day-heading">{group.heading}</span>
         <span class="timeline-day-sub">{group.subLabel}</span>
@@ -136,5 +136,24 @@
   }
   .timeline-entry-body {
     min-width: 0;
+  }
+  @media (width < 40rem) {
+    .timeline {
+      gap: 0.25rem;
+    }
+    .timeline-rail,
+    .timeline-dot,
+    .timeline-bullet {
+      display: none;
+    }
+    .timeline-day {
+      padding: 1.25rem 0.25rem 0.25rem;
+    }
+    .timeline-rail + .timeline-day {
+      padding-top: 0;
+    }
+    .timeline-entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

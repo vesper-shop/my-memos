@@ -18,8 +18,11 @@
     "typecheck": "svelte-check --tsgo --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@lucide/svelte": "1.89.0",
+    "@lucide/svelte": "1.96.0",
     "clsx": "2.1.1",
     "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "0.2.2"
   }
 }

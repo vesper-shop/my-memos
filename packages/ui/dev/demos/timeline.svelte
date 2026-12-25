@@ -99,8 +99,10 @@
                         padding: 1px 8px; border-radius: var(--radius-full);
                         border: 1px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
                         color: var(--color-accent); font-size: 11px;
-                      ">#&thinsp;{tag}</span
+                      "
                     >
+                      #&thinsp;{tag}
+                    </span>
                   {/each}
                 </div>
               {/if}

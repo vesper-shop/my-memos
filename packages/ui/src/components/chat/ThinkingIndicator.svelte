@@ -14,9 +14,7 @@
   onDestroy(() => clearInterval(timer));
 </script>
 
-<span class="thinking" aria-label="Thinking" role="status">
-  {THINKING_VERBS[index]}…
-</span>
+<span class="thinking" aria-label="Thinking" role="status">{THINKING_VERBS[index]}…</span>
 
 <style>
   .thinking {

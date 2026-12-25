@@ -111,9 +111,7 @@ const items: CommandItemData[] = [
 
   <section style="display: flex; flex-direction: column; gap: 12px;">
     <SectionLabel>Slash commands (with filter)</SectionLabel>
-    <p class="demo-desc">
-      Mimics a <code>/</code> slash command palette with filter input.
-    </p>
+    <p class="demo-desc">Mimics a <code>/</code> slash command palette with filter input.</p>
     <div class="demo-row" style="flex-direction: column; gap: 8px;">
       <Input
         placeholder="Type to filter..."

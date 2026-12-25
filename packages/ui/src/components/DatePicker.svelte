@@ -116,8 +116,8 @@
       {#if day === null}
         <span class="h-8"></span>
       {:else}
-        {@const selected = isSelected(day)}
-        {@const todayCell = isToday(day)}
+        {const selected = $derived(isSelected(day))}
+        {const todayCell = $derived(isToday(day))}
         <button
           onclick={() => onChange?.(new Date(view.year, view.month, day))}
           class={cn(

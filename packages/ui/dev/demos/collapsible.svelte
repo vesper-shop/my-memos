@@ -106,10 +106,12 @@ Loop-based agents should stop on completion signals and hard step limits.`;
         <CollapsibleContent class="tool-details">
           <div class="detail-block">
             <span>arguments</span>
-            <pre>{`{
+            <pre>{
+              `{
   "query": "AI SDK stopWhen stepCountIs tool loop",
   "max_results": 3
-}`}</pre>
+}`
+            }</pre>
           </div>
         </CollapsibleContent>
       </Collapsible>
