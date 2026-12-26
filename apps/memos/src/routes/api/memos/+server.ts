@@ -91,7 +91,7 @@ export const GET: RequestHandler = async ({ request, url, locals }) => {
     sortByUpdated,
   });
 
-  return Response.json(memoPage);
+  return Response.json(memoPage, { headers: { "Access-Control-Allow-Origin": "*" } });
 };
 
 export const POST: RequestHandler = async ({ request, locals }) => {

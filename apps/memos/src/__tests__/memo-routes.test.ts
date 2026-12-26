@@ -81,6 +81,12 @@ describe("memo list API", () => {
     expect((await page("/api/memos", OWNER)).memos[2].content).toBe("Bridge\n\n#life #code");
   });
 
+  it("lets other sites read it without a login", async () => {
+    const response = await list("/api/memos");
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+    expect(response.headers.has("access-control-allow-credentials")).toBe(false);
+  });
+
   it("pages with an opaque cursor", async () => {
     const first = await page("/api/memos?limit=2", OWNER);
     if (!first.nextCursor) throw new Error("Expected a second page.");

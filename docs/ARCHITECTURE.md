@@ -196,7 +196,7 @@ for the memo body in R2.
 File: [apps/memos/src/routes/api/memos/+server.ts](../apps/memos/src/routes/api/memos/+server.ts)
 
 - `GET`
-  Paginated memo list. Accepts `cursor` (base64-encoded compound cursor), `limit` (default 25, max 100), `search` (at most 48 UTF-8 bytes), `date` (a valid `YYYY-MM-DD` value), `tags` (comma-separated), `publicOnly`, `archivedOnly`, `favoritesOnly`, `sortByUpdated` query params. `favoritesOnly` requires authentication. Returns `{ memos: Memo[], nextCursor: string | null }`. Used by the client for infinite-scroll loading.
+  Paginated memo list. Accepts `cursor` (base64-encoded compound cursor), `limit` (default 25, max 100), `search` (at most 48 UTF-8 bytes), `date` (a valid `YYYY-MM-DD` value), `tags` (comma-separated), `publicOnly`, `archivedOnly`, `favoritesOnly`, `sortByUpdated` query params. `favoritesOnly` requires authentication. Returns `{ memos: Memo[], nextCursor: string | null }`. Used by the client for infinite-scroll loading. Any site may read it from the browser, but only without cookies, so it sees public memos; kawa.ee does.
 - `POST`
   Creates a memo for authenticated users.
 
