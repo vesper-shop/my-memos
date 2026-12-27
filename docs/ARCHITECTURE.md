@@ -81,9 +81,9 @@ The app uses a small local chat protocol under `apps/memos/src/lib/chat`: shared
 ### Public Pages
 
 - `/` loads memos and tag counts with optional filters.
-- `/memo/[id]` is the canonical share entry for a memo. It applies visibility checks, server-renders
-  the memo with canonical, Open Graph, and JSON-LD metadata for crawlers, then hands off to the
-  matching card in the home feed.
+- `/memo/[id]` is the canonical page of a memo. It applies visibility checks, server-renders the memo
+  with canonical, Open Graph, and JSON-LD metadata, and links to the matching card in the home feed.
+  It must not navigate away on load: Google then reports every memo in the sitemap as a redirect.
 - Unauthenticated users can browse public memos.
 - Authenticated users can browse all non-archived memos.
 - Authenticated users can toggle `view=public` to browse only public memos without private memo data in the page payload.

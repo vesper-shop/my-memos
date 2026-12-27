@@ -108,8 +108,7 @@ Verify these paths after deployment:
 - `/`
   Public memo list should render.
 - `/memo/[id]`
-  Public permalinks open the matching home-feed card without a second document load; private
-  memos remain subject to authentication.
+  Public permalinks show the memo and keep their URL; private memos remain subject to authentication.
 - `/archive`
   Redirects unauthenticated users to `/`; there is no standalone `/login` route.
 - `/favorites`

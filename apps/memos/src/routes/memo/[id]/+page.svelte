@@ -1,45 +1,44 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { onMount } from "svelte";
+  import Masthead from "#lib/components/layout/Masthead.svelte";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
-  import type { Memo } from "#lib/types.ts";
+  import type { PageData } from "./$types";
 
-  let { data }: { data: { memo: Memo } } = $props();
+  let { data }: { data: PageData } = $props();
 
-  onMount(() => {
-    void goto(`/#memo-${data.memo.id}`, {
-      replace: true,
-      reset: false,
-    }).catch(() => document.documentElement.classList.remove("js"));
-  });
+  const memo = $derived(data.memo);
 </script>
 
-<main class="permalink mx-auto max-w-2xl px-4 py-10">
-  <article>
-    <header class="mb-4 text-sm text-muted-foreground">
-      <time datetime={data.memo.createdAt}>{data.memo.createdAt.slice(0, 10)}</time>
-      {#if data.memo.tags.length > 0}
-        <ul class="mt-1 flex flex-wrap gap-2" aria-label="Tags">
-          {#each data.memo.tags as tag (tag)}
-            <li><a href={`/?tags=${encodeURIComponent(tag)}`}>#{tag}</a></li>
-          {/each}
-        </ul>
-      {/if}
-    </header>
-    <MarkdownContent content={data.memo.content} stripTags />
-  </article>
-  <nav class="mt-8 text-sm"><a href="/">← My Memos</a></nav>
-</main>
+<div class="min-h-screen bg-background text-foreground font-sans">
+  <div class="max-w-280 mx-auto px-4 sm:px-8 pb-24 pt-7">
+    <Masthead />
 
-<style>
-  :global(.js) .permalink {
-    visibility: hidden;
-    animation: reveal 0s 4s forwards;
-  }
-
-  @keyframes reveal {
-    to {
-      visibility: visible;
-    }
-  }
-</style>
+    <main class="max-w-180 mx-auto pt-4">
+      <article>
+        <time datetime={memo.createdAt} class="font-mono text-xs text-muted-foreground">
+          {memo.createdAt.slice(0, 10)}
+        </time>
+        <MarkdownContent content={memo.content} stripTags class="mt-3 leading-relaxed" />
+        {#if memo.tags.length > 0}
+          <ul class="flex flex-wrap gap-1.5 mt-4" aria-label="Tags">
+            {#each memo.tags as tag (tag)}
+              <li>
+                <a
+                  href={`/?tags=${encodeURIComponent(tag)}`}
+                  class="inline-flex items-center gap-0.5 px-2 py-px rounded-full text-xs border border-accent/25 text-accent hover:bg-accent/8 transition-colors"
+                >
+                  <span class="opacity-90">#</span>{tag}
+                </a>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </article>
+      <a
+        href={memo.archived ? "/" : `/#memo-${memo.id}`}
+        class="inline-block mt-10 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        ← My Memos
+      </a>
+    </main>
+  </div>
+</div>

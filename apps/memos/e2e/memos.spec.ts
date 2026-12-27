@@ -34,8 +34,19 @@ test("searching narrows the memos", async ({ page }) => {
 });
 
 test("a memo has its own page", async ({ page }) => {
-  await page.goto("/memo/00000000-0000-4000-8000-000000000001");
+  const memo = "00000000-0000-4000-8000-000000000001";
+  await page.goto(`/memo/${memo}`);
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL(`/memo/${memo}`);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    `https://memos.kawa.ee/memo/${memo}`,
+  );
   await expect(page.getByText("The harbour lights came on early.")).toBeVisible();
+  await expect(page.getByText("Walk number 1", { exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "My Memos" }).click();
+  await expect(page).toHaveURL(`/#memo-${memo}`);
+  await expect(page.locator(`#memo-${memo}`)).toBeInViewport();
   const missing = await page.goto("/memo/00000000-0000-4000-8000-000000000099");
   expect(missing!.status()).toBe(404);
 });
