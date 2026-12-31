@@ -11,6 +11,8 @@ test("visitors read the public memos and load the rest on scroll", async ({ page
   await page.goto("/");
   await expect(page.getByText("The harbour lights came on early.")).toBeVisible();
   await expect(page.getByText("A private note")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("my memos");
+  await expect(page.locator("meta[property='og:image']")).toHaveAttribute("content", /\/og\.png$/);
   await expect(async () => {
     await page.mouse.wheel(0, 4000);
     await expect(page.getByText("Walk number 30", { exact: true })).toBeVisible({ timeout: 500 });

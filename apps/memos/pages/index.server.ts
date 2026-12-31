@@ -74,6 +74,7 @@ export type Props = InferProps<typeof loader>;
 
 export const head = defineHead<Props>((c) =>
   pageHead(c.req.url, {
+    image: new URL("/og.png", c.req.url).href,
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "WebSite",

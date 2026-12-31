@@ -81,12 +81,13 @@
       })}
     </p>
     <div class="flex items-baseline gap-3">
-      <span
+      <svelte:element
+        this={router.url.pathname === "/" ? "h1" : "span"}
         class="font-serif font-semibold tracking-tight leading-none text-foreground relative masthead-wordmark"
       >
         my memos
         <span class="absolute left-0 -bottom-1.75 h-0.75 w-13 rounded-sm bg-accent"></span>
-      </span>
+      </svelte:element>
       <span class="font-serif text-sm text-muted-foreground pb-0.5 hidden lg:inline">
         私のノート
       </span>
