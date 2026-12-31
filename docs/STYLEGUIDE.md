@@ -6,12 +6,7 @@ nearby code and keep changes small.
 
 ## Scope
 
-- These rules apply most strictly to production code in `apps/memos/src` and
-  `packages/ui/src`.
-- Dev-only demos under `packages/ui/dev` may use inline layout styles when that keeps
-  examples compact.
-- Theme foundation files (`tokens.css`, `palette.css`, `theme.css`) may define raw
-  CSS variables and hex values; application code should consume semantic tokens.
+- These rules apply most strictly to production code in `apps/memos/src`.
 - Official brand artwork may keep its required brand colors.
 
 ## Core Rules
@@ -73,8 +68,8 @@ Use TypeScript to describe contracts, not to restate obvious local inference.
   input contract, then pass its inferred domain type inward.
 - Avoid display-only aliases such as `type MemoId = string` unless the name is reused
   across modules or documents a stable contract.
-- Type-query `typeof` is fine in type positions, for example
-  `ReturnType<typeof getAuth>` or Drizzle inference.
+- Do not use `typeof` type queries, `as`, `!`, `unknown` or `any`. Import the type by name or let
+  a function infer it. `z.infer` and `InferProps` are the exceptions.
 
 ## Validation
 
@@ -146,31 +141,30 @@ Fallbacks should describe deliberate product behavior, not hide invalid state.
 
 ## Styling
 
-The project uses Tailwind CSS v4 through `@tailwindcss/vite`. `theme.css` maps
+The project uses Tailwind CSS v4 through `@tailwindcss/vite`. `@my-design/ui/styles/tailwind.css` maps
 `--color-*`, `--radius-*`, `--shadow-*`, and `--font-*` tokens to Tailwind utilities.
 
 - Use semantic token utilities such as `bg-background`, `text-muted-foreground`,
   `rounded-lg`, and `shadow-sm`.
 - Do not use raw color utilities such as `bg-gray-100` or `text-blue-500` in
   application code.
-- Do not write bare hex colors outside theme foundation files or official brand SVGs.
+- Do not write bare hex colors outside official brand SVGs and standalone renderers.
 - Prefer Tailwind utilities over `style=` for layout, spacing, typography, color, and
   radius.
 - Use CSS custom properties for dynamic numeric styles:
   `style="--w:{value}%" class="w-[var(--w)]"`.
-- Use arbitrary values only for one-off details outside the scale. Promote repeated
-  values to `tokens.css` and `theme.css`.
-- Compose conditional class strings with `cn()` from `@my-memos/ui`; simple binary
-  interpolation is fine.
+- Use arbitrary values only for one-off details outside the scale.
+- Compose conditional classes with a Svelte `class` array or object.
 - Use scoped `<style>` blocks only for selectors or third-party overrides Tailwind
   cannot express cleanly.
 
 ## Project APIs
 
 - Use Drizzle query builders instead of assembling SQL strings by hand.
-- Use SvelteKit `error`, `redirect`, `load`, and route handlers instead of custom
+- Use Void loaders, `HTTPException`, `c.redirect()` and route handlers instead of custom
   routing glue.
-- Use `@my-memos/ui` for generic UI primitives.
+- Use `@ui-sdk/svelte` parts for generic UI. Sizes and variants are attributes such as
+  `data-variant="outline"`.
 - Use Cloudflare bindings directly at server boundaries until a wrapper has clear value.
 - Use standard library helpers before adding local utilities.
 

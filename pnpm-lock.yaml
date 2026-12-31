@@ -228,18 +228,24 @@ importers:
       '@modelcontextprotocol/server':
         specifier: 2.6.0
         version: 2.6.0
+      '@my-design/ui':
+        specifier: 0.1.0
+        version: 0.1.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@my-memos/ai-core':
         specifier: workspace:*
         version: link:../../packages/ai-core
-      '@my-memos/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
       '@opentelemetry/api':
         specifier: 1.10.0
         version: 1.10.0
       '@resvg/resvg-wasm':
         specifier: 2.6.2
         version: 2.6.2
+      '@ui-sdk/core':
+        specifier: 0.1.0-beta.26
+        version: 0.1.0-beta.26
+      '@ui-sdk/svelte':
+        specifier: 0.1.0-beta.26
+        version: 0.1.0-beta.26(@ui-sdk/core@0.1.0-beta.26)(svelte@5.63.0)
       date-fns:
         specifier: 4.4.0
         version: 4.4.0
@@ -255,6 +261,9 @@ importers:
       hast-util-to-html:
         specifier: 9.0.7
         version: 9.0.7
+      hono:
+        specifier: 5.0.6
+        version: 5.0.6
       jose:
         specifier: 6.3.1
         version: 6.3.1
@@ -301,12 +310,6 @@ importers:
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
-      '@sveltejs/adapter-cloudflare':
-        specifier: 8.0.4
-        version: 8.0.4(@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(workerd@1.20261217.1)(wrangler@4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2))
-      '@sveltejs/kit':
-        specifier: 3.7.0
-        version: 3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3)
       '@types/hast':
         specifier: 3.0.5
         version: 3.0.5
@@ -316,9 +319,12 @@ importers:
       '@types/turndown':
         specifier: 5.0.6
         version: 5.0.6
+      '@void/svelte':
+        specifier: 1.21.1
+        version: 1.21.1(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(void@1.21.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.6)(kysely@0.29.10)(solid-js@2.0.6)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))
       void:
         specifier: 1.21.1
-        version: 1.21.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3))(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.5)(kysely@0.29.10)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+        version: 1.21.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.6)(kysely@0.29.10)(solid-js@2.0.6)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
 
   packages/ai-core:
     dependencies:
@@ -332,24 +338,8 @@ importers:
         specifier: 2.6.0
         version: 2.6.0
       typebox:
-        specifier: 1.4.12
-        version: 1.4.12
-
-  packages/ui:
-    dependencies:
-      '@lucide/svelte':
-        specifier: 1.96.0
-        version: 1.96.0(svelte@5.63.0)
-      clsx:
-        specifier: 2.1.1
-        version: 2.1.1
-      tailwind-merge:
-        specifier: 3.7.3
-        version: 3.7.3
-    devDependencies:
-      '@sveltejs/ts-content-mapper':
-        specifier: 0.2.2
-        version: 0.2.2(svelte@5.63.0)(typescript@6.0.3)
+        specifier: 1.4.13
+        version: 1.4.13
 
 packages:
 
@@ -556,10 +546,6 @@ packages:
   '@cloudflare/config@1.3.1':
     resolution: {integrity: sha512-XuJYzezQmH6S7mE5kEzvdFmoya2kvHTfn7PdAus2vu2ff8UuBVR3Hih3WYxwcsbkhg+gFlyOITcF/5dxN5LmBw==}
 
-  '@cloudflare/kv-asset-handler@0.5.1':
-    resolution: {integrity: sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww==}
-    engines: {node: '>=22.0.0'}
-
   '@cloudflare/runtime-types@1.0.7':
     resolution: {integrity: sha512-XntVIjopZ+QQ24WFHFR/a3GBp3K8AyXOrB5LDfzmmyvb3wiFzSgYqzziqwOH8PeJO2kby4axWgx7K5ZLeuJ/aw==}
 
@@ -582,12 +568,6 @@ packages:
     peerDependenciesMeta:
       workerd:
         optional: true
-
-  '@cloudflare/vite-plugin@1.72.4':
-    resolution: {integrity: sha512-DnyR4BEZhFWHqrez+kgofoQtSsXt9tVFmMfJ7huv+ea1o7q4j55xpbFfMpxu+4bfHlxWMCJhH/5oBOBYe4RI4Q==}
-    peerDependencies:
-      vite: ^6.1.0 || ^7.0.0 || ^8.0.0
-      wrangler: ^4.176.1
 
   '@cloudflare/vite-plugin@2.2.1':
     resolution: {integrity: sha512-2hucvf+4fDWlcGlxY/eOnZBZ6jqh2xOR2ZdfV0vx+MAVW7W52uGlUdCdVTqSXQe4ftJXMRQMiGsf482ZxmJMxg==}
@@ -1332,6 +1312,11 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
+  '@lucide/solid@1.96.0':
+    resolution: {integrity: sha512-N24ap5RzE3gCVoSBxlaimaBVYvFvXhen+SPiE0GjBSbpmOfrEBJCCmjmIReS234qq8wKD1B/DVovRYXsoTS5Tg==}
+    peerDependencies:
+      solid-js: ^2.0.0-rc.0
+
   '@lucide/svelte@1.96.0':
     resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
     peerDependencies:
@@ -1603,6 +1588,12 @@ packages:
   '@modelcontextprotocol/server@2.6.0':
     resolution: {integrity: sha512-pNAHpwuJ7EhB70XxG3EQOiRSe7/LMA70OaHzK38xnoUaSl/tVxTlqE2OR3fHDcwJsPyS6wNqLMlT4pvWiG7iFg==}
     engines: {node: '>=20'}
+
+  '@my-design/ui@0.1.0':
+    resolution: {integrity: sha512-waoADDBPiDsNjmroA55ZW8p9x2oVi4NfdDfl75BTJ5j110QGuhFDfRgLa9Tzh9kT5jpXrIdygxAmDoVor8ktiw==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      solid-js: ^2.0.0
 
   '@napi-rs/keyring-darwin-arm64@2.1.3':
     resolution: {integrity: sha512-RbSmAu6bZbcdv24GB07/zG7Tosf/+7nQwgjCahAGMHkjkNZw8Uekq/KXlCsmQrFDhyat4ezbGjQ09a0xa7wZhA==}
@@ -2004,9 +1995,6 @@ packages:
     resolution: {integrity: sha512-FqALmHI8D4o6lk/LRWDnhw95z5eO+eAa6ORjVg09YRR7BkcM6oPHU9uyC0gtQG5vpFLvgpeU4+zEAz2H8APHNw==}
     engines: {node: '>= 10'}
 
-  '@rolldown/pluginutils@1.1.2':
-    resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
-
   '@sindresorhus/is@7.2.0':
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
     engines: {node: '>=18'}
@@ -2039,6 +2027,16 @@ packages:
     resolution: {integrity: sha512-4zXqqxCPZFUQ5ByaqaCrMCiaKo2aJ7df05sVEy+hdWMtDzNXIkPoy8S0ZpgYZSrBAii/3YtLAAkfq92lNeEd0g==}
     engines: {node: '>=18.0.0'}
 
+  '@solidjs/signals@2.0.6':
+    resolution: {integrity: sha512-AY8ZIcCPLAuS0MBX0QhDUtZmrah6rvfqIoUYoepDhugQG2IcCJ/qLpmwl+6uilF9K6Rn4ZT1OMqtq1ucgqJ2Dg==}
+    engines: {node: '>=22.12.0'}
+
+  '@solidjs/web@2.0.6':
+    resolution: {integrity: sha512-UqhMQIU38ErYq4hGEVnGNzXCkr0I3uOJ4lSEtg2nnd4U9Zi7KkBoxrSZi38AZ1SlZSEKzrbCNcNqAF9BkeDPYQ==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      solid-js: ^2.0.6
+
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
 
@@ -2050,34 +2048,9 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
-  '@sveltejs/adapter-cloudflare@8.0.4':
-    resolution: {integrity: sha512-oqM3eD39exKyBq3Y5Lols5n1/dHwUfXkXMONFyCqIqCht2ua83SfCbMnePhPgzBcqp6zMWIBvDTGztKEJ7DFCw==}
-    peerDependencies:
-      '@sveltejs/kit': ^3.0.0-next.0
-      wrangler: ^4.118.0
-
-  '@sveltejs/kit@3.7.0':
-    resolution: {integrity: sha512-b7RdZz/kVnJNUv1RmX1T1hCaiz9nZ0COPhIHmWS7RFTWhRJ0fV9QnqRU3pv+F65bO6fOhE8IRoBE0/8TazMdAg==}
-    engines: {node: '>=22.17'}
-    hasBin: true
-    peerDependencies:
-      '@opentelemetry/api': ^1.0.0
-      '@sveltejs/vite-plugin-svelte': ^7.0.0
-      svelte: ^5.57.1
-      typescript: ^6.0.0 || ^7.1.0
-      vite: ^8.0.12
-    peerDependenciesMeta:
-      '@opentelemetry/api':
-        optional: true
-      typescript:
-        optional: true
-
   '@sveltejs/load-config@0.2.4':
     resolution: {integrity: sha512-7DhNT+Yc8xTaWsMpTRokkpr1WBuI/LGK2EI+s5m2f/5YkfP2IhRP6e6fzf3Q5CeuwFmBD64rNWxPPVdtCpcybQ==}
     engines: {node: '>= 18.0.0'}
-
-  '@sveltejs/ts-content-mapper@0.2.2':
-    resolution: {integrity: sha512-BgamNV0e1Pn+3sPRjkfsPCT0ny0YAYPcWJedRLt+bF0ZDw4G9vbvh1kVRxX2ILIcoc5yDAU74xlgXDr9/M3fbw==}
 
   '@sveltejs/vite-plugin-svelte@7.4.0':
     resolution: {integrity: sha512-axdrLTE4UTT2j7DNJpinwn/ltwKsnwCd+16Bpk1QDrECqbnijL9PBxe4yBduXldJ8PmToGsp1lne+7gFMI+O8g==}
@@ -2283,12 +2256,6 @@ packages:
   '@types/ws@8.5.10':
     resolution: {integrity: sha512-vmQSUcfalpIq0R9q7uTo2lXs6eGIpt9wtnLdMv9LVpIjCA/+ufZRozlVoVelIYixx1ugCBKDhn89vnsEGOCx9A==}
 
-  '@types/yargs-parser@21.0.3':
-    resolution: {integrity: sha512-I4q9QU9MQv4oEOz4tAHJtNz1cwuLxn2F3xcc2iV5WdqLPpUnj30aUuxt1mAxYTG+oe8CZMV/+6rU4S4gRDzqtQ==}
-
-  '@types/yargs@17.0.24':
-    resolution: {integrity: sha512-6i0aC7jV6QzQB8ne1joVZ0eSFIstHsCrobmOtghM11yGlH0j43FKL2UhWdELkyps0zuf7qVTUVCCR+tgSlyLLw==}
-
   '@typescript/typescript-aix-ppc64@7.1.2':
     resolution: {integrity: sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==}
     engines: {node: '>=16.20.0'}
@@ -2415,6 +2382,22 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@ui-sdk/core@0.1.0-beta.26':
+    resolution: {integrity: sha512-VP0AQxU2PBtFuVSXFUew4p80KVy0HuQY9rDKTgqO6C3ipRDeVSEsG7gX/nT3pJmm0Lb0ecXF6aJnURHsvcUuqw==}
+
+  '@ui-sdk/solid@0.1.0-beta.26':
+    resolution: {integrity: sha512-fsp8TVdKVJdEqWr9xazbRZGHhr4eoNHI80qEvjaDYl/nyVNS5HaPNeWbqbNPTj+LectZ6IlVQQLX1Mmi8uCjBg==}
+    peerDependencies:
+      '@solidjs/web': ^2.0.0
+      '@ui-sdk/core': ^0.1.0-beta.26
+      solid-js: ^2.0.0
+
+  '@ui-sdk/svelte@0.1.0-beta.26':
+    resolution: {integrity: sha512-a216c1X1iTCNA6OM+AZVXrlhFBUTsJ8yqxzN4YfnWYABPhBMcbuJ5JS0bIBjcKvJOD4/wUV114lUD+U3K0mc2A==}
+    peerDependencies:
+      '@ui-sdk/core': ^0.1.0-beta.26
+      svelte: '>=5.33'
+
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -2487,6 +2470,13 @@ packages:
 
   '@void/platform@1.21.1':
     resolution: {integrity: sha512-deuHoDei2ArPSVXnWxX92rGPhzSiBzvjD3/fRH8mzYnlAeH2tMcbLsqOo4IB9hird5gdcrFGACpWDGHe1OyPnQ==}
+
+  '@void/svelte@1.21.1':
+    resolution: {integrity: sha512-u7b0F0WHAkq+krSi3t7Emj272y/ztTj/LBJ7cVQzlCQb7pxvnJpMXB80gK2w0Z7nfLl+aCLWM4jdQ9IX+wa1hw==}
+    peerDependencies:
+      svelte: ^5.0.0
+      vite: ^8.0.0
+      void: 1.21.1
 
   '@voidzero-dev/vite-plus-core@8.4.5000':
     resolution: {integrity: sha512-5kN7qyccFYGqSuC8mgjMw6laB071PtCHRegdIH4VEEqtJKBW08m/tKXD2e1e5AsUuXT9JTvIsmvt6zJDyVNMdA==}
@@ -2825,10 +2815,6 @@ packages:
     resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
     engines: {node: '>= 14.16.0'}
 
-  clsx@2.1.1:
-    resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
-    engines: {node: '>=6'}
-
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
 
@@ -2842,10 +2828,6 @@ packages:
   cookie@1.1.1:
     resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
     engines: {node: '>=18'}
-
-  cookie@2.0.2:
-    resolution: {integrity: sha512-SL0cVuEdETEp7pN0FuZb01toc3vnODEfVUCooxG1SJN0yIirh7JMb9X9bvfCFf0vzzbT68RdbKDHYTiWy7a7iw==}
-    engines: {node: '>=22'}
 
   cross-spawn@7.1.2:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
@@ -2862,6 +2844,9 @@ packages:
   cssomnom@0.1.12:
     resolution: {integrity: sha512-nlsLjRxRN2RPomw3r+e+oD3KQBbEbKK0+oBUATbodf5N38FlOMg/5nqV0CdClNvpVsjFLikD63H6dgKTgeuuUg==}
     engines: {node: '>=20.0.0'}
+
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
   data-uri-to-buffer@4.0.1:
     resolution: {integrity: sha512-0R9ikRb668HB7QDxT1vkpuUBtqc53YyAwMwGeUFKRojY/NWKvdZ+9UYtRfGmhqNbRkTSVpMbmyhXipFFv2cb/A==}
@@ -2881,9 +2866,6 @@ packages:
 
   decode-named-character-reference@1.3.0:
     resolution: {integrity: sha512-GtpQYB283KrPp6nRw50q3U9/VfOutZOe103qlN7BPP6Ad27xYnOIWv4lPzo8HCAL+mMZofJ9KEy30fq6MfaK6Q==}
-
-  dedent-js@1.0.1:
-    resolution: {integrity: sha512-OUepMozQULMLUmhxS95Vudo0jb0UchLimi3+pQ2plj61Fcy8axbP9hbiD4Sz6DPqn6XG3kfmziVfQ1rSys5AJQ==}
 
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
@@ -2906,9 +2888,6 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
-
-  devtools-protocol@0.0.1182435:
-    resolution: {integrity: sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w==}
 
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
@@ -3219,8 +3198,8 @@ packages:
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
 
-  hono@5.0.5:
-    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
+  hono@5.0.6:
+    resolution: {integrity: sha512-1mYlei4WmYX7vg/+hN1Ok4MLmC2U6quQBOG4xBfwVIuAzmfWMckdF8N7oNqRNZrsGLF7iuhMvvxt660gf/C5SQ==}
     engines: {node: '>=22.12.0'}
 
   html-escaper@3.0.3:
@@ -3549,15 +3528,6 @@ packages:
       kerberos:
         optional: true
 
-  miniflare@5.20261217.1:
-    resolution: {integrity: sha512-xNIKST4w1j9IE/NVn+WCTErvaoPL7MhU+SWT/yEg04roRe7DhbwrS7dktBoX7RAMH5Sl4kdO/uX1edZnnQNAQQ==}
-    engines: {node: '>=22.19.0'}
-    peerDependencies:
-      kerberos: ^2.0.0
-    peerDependenciesMeta:
-      kerberos:
-        optional: true
-
   minimatch@11.0.22:
     resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
     engines: {node: 20 || >=22}
@@ -3681,9 +3651,6 @@ packages:
   path-key@3.1.1:
     resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
     engines: {node: '>=8'}
-
-  path-to-regexp@6.3.0:
-    resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
 
   pathe@2.0.3:
     resolution: {integrity: sha512-WUjGcAqP1gQacoQe+OBJsFA7Ld4DyXuUIjZ5cc75cLHvJ7dtNsTugphxIADwspS+AraAUePCKrSVtPLFj/F88w==}
@@ -3829,9 +3796,6 @@ packages:
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
 
-  scule@1.3.0:
-    resolution: {integrity: sha512-6FtHJEvt+pVMIB9IBY+IcCJ6Z5f1iQnytgyfKMhDKgmzYG+TeH/wx1y3l27rshSbLiSanrR9ffZDrEsmjlQF2g==}
-
   section-matter@1.0.0:
     resolution: {integrity: sha512-vfD3pmTzGpufjScBh50YHKzEu2lxBWhVEHsNGoEXmCmn2hKGfeNLYMzCJpe8cD7gqX7TJluOVpBkAequ6dgMmA==}
     engines: {node: '>=4'}
@@ -3840,6 +3804,16 @@ packages:
     resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
+
+  seroval-plugins@1.9.4:
+    resolution: {integrity: sha512-+jArv9SjFOmQ8zs+43Hq4RJy4II6vp3y9/dgLOn6Ko2LxJZE5VBlDCL+CF/uQd+TOkckqLy+eXaIMuVRA6i3eA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      seroval: ^1.8.0
+
+  seroval@1.9.12:
+    resolution: {integrity: sha512-sJu8ZdqN4hyo0IDIezc+1/Gi570hcNTfg1fD+sLKiAd2pX/Ap4jcYonlY0D0SBtBoS5lioor/cGyHZZXJtM+vA==}
+    engines: {node: '>=20'}
 
   set-cookie-parser@3.2.3:
     resolution: {integrity: sha512-bDO7NdAkLprNt3BNl3LAh0oVnOS5+WspzxOxiboo7vRIyTqj2pvFmNWYEFynSGQgpJ+7yG/9nc/aSG20UDBUpg==}
@@ -3871,6 +3845,10 @@ packages:
   smol-toml@1.9.1:
     resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
+
+  solid-js@2.0.6:
+    resolution: {integrity: sha512-DhF2/EuNONgW5WLzfqnNC6mdCD5ubSjBZjnj1SW5/8U+B+pPRL6jg6pv82uJHRjtyOT05otgF1vzai9SHk6Lxg==}
+    engines: {node: '>=22.12.0'}
 
   source-map-js@1.3.0:
     resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
@@ -3926,18 +3904,9 @@ packages:
       svelte: ^4.0.0 || ^5.0.0
       typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
 
-  svelte2tsx@0.7.68:
-    resolution: {integrity: sha512-KY3LJvlReKo/IBvmT87C8NU67plFD/OX6BvQPCA5qbNjsEA7kvp0fe/fOSE4P9BKJSWK5zdGj2SNkyXigbmcpg==}
-    peerDependencies:
-      svelte: ^3.55 || ^4.0.0 || ^5.0.0
-      typescript: ^4.9.4 || ^5.0.0 || ^6.0.0 || ^7.1.0-0 || ^7.1.1-0
-
   svelte@5.63.0:
     resolution: {integrity: sha512-tCXMsu5zRW6DY8VEoHUhC+FQrrq9zNWW0/TijEaP4RJVYildSl2M5MwWtYyE+NPBS45/sI571jeT6OGDH5Ts5Q==}
     engines: {node: '>=18'}
-
-  tailwind-merge@3.7.3:
-    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -4001,8 +3970,8 @@ packages:
     resolution: {integrity: sha512-EKZvCCFHh8sWttpAMs10U6niZFJ2cpz8LkCPlylxoG4JcHF50J7EHnnBW3AY1qXtUMu7kDjCp7dnggB1sIbqEQ==}
     engines: {node: '>=18', npm: '>=9'}
 
-  typebox@1.4.12:
-    resolution: {integrity: sha512-zHVc+dPJxfHkGwU5A04vR4cVxp2VYfsKGoio2ULDfQqj3/gFqk+ywQC2LGwF9r3IRdjxdb8irqf5KT2p3vOcWA==}
+  typebox@1.4.13:
+    resolution: {integrity: sha512-8yHx/kHpgzmk1hBFHGkx6ok2Ncsr2Y34Hm1jCxgVVw1ZsQvWT9x5bbRQN4u/YzD5qFTF9Bi64UlEEeaAljXsRQ==}
 
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
@@ -4139,10 +4108,6 @@ packages:
       zod:
         optional: true
 
-  vscode-jsonrpc@8.2.1:
-    resolution: {integrity: sha512-kdjOSJ2lLIn7r1rtrMbbNCHjyMPfRnowdKjBQ+mGq6NAW5QY2bEZC/khaC5OR8svbbjvLEaIXkOq45e2X9BIbQ==}
-    engines: {node: '>=14.0.0'}
-
   web-streams-polyfill@3.3.3:
     resolution: {integrity: sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw==}
     engines: {node: '>= 8'}
@@ -4160,11 +4125,6 @@ packages:
   workerd@1.20261217.1:
     resolution: {integrity: sha512-J39scuU5NNaULJ3AeKl3zziWCGkP/hnKg3z5qUtukfPp/3rZoQpOyrDkc9y7FAEOPKvkP5t5A2bWP7WimtyNhg==}
     engines: {node: '>=16'}
-    hasBin: true
-
-  wrangler@4.177.0:
-    resolution: {integrity: sha512-VsIQ3DouDuQjOP2QoZJXFp4oSKqC0qT35qURLRTXcxlWQFx15ct70J+KyUCDxh1+oP8HeyKteG1qTH6o1fCpGA==}
-    engines: {node: '>=22.19.0'}
     hasBin: true
 
   ws@8.23.1:
@@ -4505,8 +4465,6 @@ snapshots:
     dependencies:
       zod: 4.6.6
 
-  '@cloudflare/kv-asset-handler@0.5.1': {}
-
   '@cloudflare/runtime-types@1.0.7(@types/node@26.6.12)':
     dependencies:
       miniflare: 5.20261217.0(@types/node@26.6.12)
@@ -4540,21 +4498,6 @@ snapshots:
       unenv: 2.0.0-rc.24
     optionalDependencies:
       workerd: 1.20261217.1
-
-  '@cloudflare/vite-plugin@1.72.4(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(workerd@1.20261217.1)(wrangler@4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2))':
-    dependencies:
-      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261217.1)
-      miniflare: 5.20261217.0(@types/node@26.6.12)
-      unenv: 2.0.0-rc.24
-      vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)'
-      wrangler: 4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
-      ws: 8.23.1
-    transitivePeerDependencies:
-      - '@types/node'
-      - bufferutil
-      - kerberos
-      - utf-8-validate
-      - workerd
 
   '@cloudflare/vite-plugin@2.2.1(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(workerd@1.20261217.1)':
     dependencies:
@@ -4919,13 +4862,13 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@hono/bun@1.0.3(hono@5.0.5)':
+  '@hono/bun@1.0.3(hono@5.0.6)':
     dependencies:
-      hono: 5.0.5
+      hono: 5.0.6
 
-  '@hono/deno@1.0.6(hono@5.0.5)':
+  '@hono/deno@1.0.6(hono@5.0.6)':
     dependencies:
-      hono: 5.0.5
+      hono: 5.0.6
 
   '@img/colour@1.1.0': {}
 
@@ -5058,6 +5001,10 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@lucide/solid@1.96.0(solid-js@2.0.6)':
+    dependencies:
+      solid-js: 2.0.6
 
   '@lucide/svelte@1.96.0(svelte@5.63.0)':
     dependencies:
@@ -5265,6 +5212,14 @@ snapshots:
       '@modelcontextprotocol/core': 2.6.0
       '@opentelemetry/api': 1.9.1
       zod: 4.6.7
+
+  '@my-design/ui@0.1.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)':
+    dependencies:
+      '@lucide/solid': 1.96.0(solid-js@2.0.6)
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
+      '@ui-sdk/core': 0.1.0-beta.26
+      '@ui-sdk/solid': 0.1.0-beta.26(@solidjs/web@2.0.6(solid-js@2.0.6))(@ui-sdk/core@0.1.0-beta.26)(solid-js@2.0.6)
+      solid-js: 2.0.6
 
   '@napi-rs/keyring-darwin-arm64@2.1.3':
     optional: true
@@ -5485,8 +5440,6 @@ snapshots:
 
   '@resvg/resvg-wasm@2.6.2': {}
 
-  '@rolldown/pluginutils@1.1.2': {}
-
   '@sindresorhus/is@7.2.0': {}
 
   '@smithy/core@3.43.3':
@@ -5528,6 +5481,15 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
+  '@solidjs/signals@2.0.6': {}
+
+  '@solidjs/web@2.0.6(solid-js@2.0.6)':
+    dependencies:
+      csstype: 3.2.4
+      seroval: 1.9.12
+      seroval-plugins: 1.9.4(seroval@1.9.12)
+      solid-js: 2.0.6
+
   '@speed-highlight/core@1.2.24': {}
 
   '@standard-schema/spec@1.1.0': {}
@@ -5536,49 +5498,7 @@ snapshots:
     dependencies:
       acorn: 8.19.2
 
-  '@sveltejs/adapter-cloudflare@8.0.4(@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3))(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(workerd@1.20261217.1)(wrangler@4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2))':
-    dependencies:
-      '@cloudflare/vite-plugin': 1.72.4(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(workerd@1.20261217.1)(wrangler@4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2))
-      '@rolldown/pluginutils': 1.1.2
-      '@sveltejs/kit': 3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3)
-      magic-string: 1.5.3
-      wrangler: 4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
-    transitivePeerDependencies:
-      - '@types/node'
-      - bufferutil
-      - kerberos
-      - utf-8-validate
-      - vite
-      - workerd
-
-  '@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3)':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@rolldown/pluginutils': 1.1.2
-      '@standard-schema/spec': 1.1.0
-      '@sveltejs/vite-plugin-svelte': 7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)
-      cookie: 2.0.2
-      devalue: 6.0.4
-      esm-env: 1.2.2
-      magic-string: 1.5.3
-      mrmime: 2.0.1
-      sirv: 3.0.2
-      svelte: 5.63.0
-      vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)'
-    optionalDependencies:
-      '@opentelemetry/api': 1.10.0
-      typescript: 6.0.3
-
   '@sveltejs/load-config@0.2.4': {}
-
-  '@sveltejs/ts-content-mapper@0.2.2(svelte@5.63.0)(typescript@6.0.3)':
-    dependencies:
-      '@sveltejs/load-config': 0.2.4
-      svelte2tsx: 0.7.68(svelte@5.63.0)(typescript@6.0.3)
-      vscode-jsonrpc: 8.2.1
-    transitivePeerDependencies:
-      - svelte
-      - typescript
 
   '@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)':
     dependencies:
@@ -5736,12 +5656,6 @@ snapshots:
     dependencies:
       '@types/node': 26.6.12
 
-  '@types/yargs-parser@21.0.3': {}
-
-  '@types/yargs@17.0.24':
-    dependencies:
-      '@types/yargs-parser': 21.0.3
-
   '@typescript/typescript-aix-ppc64@7.1.2':
     optional: true
 
@@ -5804,6 +5718,19 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
+
+  '@ui-sdk/core@0.1.0-beta.26': {}
+
+  '@ui-sdk/solid@0.1.0-beta.26(@solidjs/web@2.0.6(solid-js@2.0.6))(@ui-sdk/core@0.1.0-beta.26)(solid-js@2.0.6)':
+    dependencies:
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
+      '@ui-sdk/core': 0.1.0-beta.26
+      solid-js: 2.0.6
+
+  '@ui-sdk/svelte@0.1.0-beta.26(@ui-sdk/core@0.1.0-beta.26)(svelte@5.63.0)':
+    dependencies:
+      '@ui-sdk/core': 0.1.0-beta.26
+      svelte: 5.63.0
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -6008,6 +5935,13 @@ snapshots:
       '@void/deploy-core': 1.21.1
       pathslash: 0.1.0
 
+  '@void/svelte@1.21.1(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(void@1.21.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.6)(kysely@0.29.10)(solid-js@2.0.6)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7))':
+    dependencies:
+      '@sveltejs/vite-plugin-svelte': 7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)
+      svelte: 5.63.0
+      vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)'
+      void: 1.21.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.6)(kysely@0.29.10)(solid-js@2.0.6)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7)
+
   '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)':
     dependencies:
       '@oxc-project/types': 0.163.0
@@ -6123,7 +6057,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  better-auth@1.7.32(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3))(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.10.0)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1))(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(svelte@5.63.0)(vitest@5.1.2):
+  better-auth@1.7.32(@opentelemetry/api@1.10.0)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.10.0)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1))(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(solid-js@2.0.6)(svelte@5.63.0)(vitest@5.1.2):
     dependencies:
       '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.10.0)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1))
@@ -6143,11 +6077,11 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      '@sveltejs/kit': 3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3)
       drizzle-kit: 0.31.11
       drizzle-orm: 0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.10.0)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)
       mysql2: 3.27.0(@types/node@26.6.12)
       pg: 8.23.1
+      solid-js: 2.0.6
       svelte: 5.63.0
       vitest: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -6203,8 +6137,6 @@ snapshots:
     dependencies:
       readdirp: 4.1.2
 
-  clsx@2.1.1: {}
-
   comma-separated-tokens@2.0.3: {}
 
   commander@12.1.0: {}
@@ -6212,8 +6144,6 @@ snapshots:
   convert-source-map@2.0.0: {}
 
   cookie@1.1.1: {}
-
-  cookie@2.0.2: {}
 
   cross-spawn@7.1.2:
     dependencies:
@@ -6236,6 +6166,8 @@ snapshots:
   cssomnom@0.1.12:
     optional: true
 
+  csstype@3.2.4: {}
+
   data-uri-to-buffer@4.0.1: {}
 
   date-fns@4.4.0: {}
@@ -6249,8 +6181,6 @@ snapshots:
   decode-named-character-reference@1.3.0:
     dependencies:
       character-entities: 2.0.2
-
-  dedent-js@1.0.1: {}
 
   defu@6.1.7: {}
 
@@ -6274,8 +6204,6 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
-
-  devtools-protocol@0.0.1182435: {}
 
   dom-accessibility-api@0.5.16: {}
 
@@ -6580,7 +6508,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  hono@5.0.5: {}
+  hono@5.0.6: {}
 
   html-escaper@3.0.3:
     optional: true
@@ -7089,22 +7017,6 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  miniflare@5.20261217.1(@types/node@26.6.12):
-    dependencies:
-      '@cloudflare/workers-types': 5.20261217.1
-      '@cspotcode/source-map-support': 0.8.1
-      '@types/ws': 8.5.10
-      sharp: 0.35.5(@types/node@26.6.12)
-      undici: 8.13.1
-      workerd: 1.20261217.1
-      ws: 8.23.1
-      youch: 4.1.0-beta.10
-      zod: 4.6.6
-    transitivePeerDependencies:
-      - '@types/node'
-      - bufferutil
-      - utf-8-validate
-
   minimatch@11.0.22:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.10
@@ -7216,8 +7128,6 @@ snapshots:
   partial-json@0.1.7: {}
 
   path-key@3.1.1: {}
-
-  path-to-regexp@6.3.0: {}
 
   pathe@2.0.3: {}
 
@@ -7340,14 +7250,18 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  scule@1.3.0: {}
-
   section-matter@1.0.0:
     dependencies:
       extend-shallow: 2.0.1
       kind-of: 6.0.3
 
   semver@7.8.6: {}
+
+  seroval-plugins@1.9.4(seroval@1.9.12):
+    dependencies:
+      seroval: 1.9.12
+
+  seroval@1.9.12: {}
 
   set-cookie-parser@3.2.3: {}
 
@@ -7400,6 +7314,12 @@ snapshots:
 
   smol-toml@1.9.1: {}
 
+  solid-js@2.0.6:
+    dependencies:
+      '@solidjs/signals': 2.0.6
+      seroval: 1.9.12
+      seroval-plugins: 1.9.4(seroval@1.9.12)
+
   source-map-js@1.3.0: {}
 
   source-map-support@0.5.21:
@@ -7448,13 +7368,6 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte2tsx@0.7.68(svelte@5.63.0)(typescript@6.0.3):
-    dependencies:
-      dedent-js: 1.0.1
-      scule: 1.3.0
-      svelte: 5.63.0
-      typescript: 6.0.3
-
   svelte@5.63.0:
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -7473,8 +7386,6 @@ snapshots:
       zimmerframe: 1.1.5
     transitivePeerDependencies:
       - '@typescript-eslint/types'
-
-  tailwind-merge@3.7.3: {}
 
   tailwindcss@4.3.5: {}
 
@@ -7530,7 +7441,7 @@ snapshots:
     dependencies:
       '@mixmark-io/domino': 2.3.0
 
-  typebox@1.4.12: {}
+  typebox@1.4.13: {}
 
   typescript@6.0.3: {}
 
@@ -7729,7 +7640,7 @@ snapshots:
       - '@vitest/browser'
       - msw
 
-  void@1.21.1(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3))(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.5)(kysely@0.29.10)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7):
+  void@1.21.1(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(arktype@3.0.6)(hono@5.0.6)(kysely@0.29.10)(solid-js@2.0.6)(svelte@5.63.0)(valibot@1.6.0(typescript@6.0.3))(vitest@5.1.2)(workerd@1.20261217.1)(zod@4.6.7):
     dependencies:
       '@cloudflare/build-output-utils': 1.0.5
       '@cloudflare/config': 1.3.1
@@ -7740,15 +7651,15 @@ snapshots:
       '@cloudflare/workers-auth': 0.20.4(@opentelemetry/api@1.10.0)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
       '@cloudflare/workers-types': 5.20261217.1
       '@cloudflare/workers-utils': 0.67.1(@opentelemetry/api@1.10.0)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
-      '@hono/bun': 1.0.3(hono@5.0.5)
-      '@hono/deno': 1.0.6(hono@5.0.5)
+      '@hono/bun': 1.0.3(hono@5.0.6)
+      '@hono/deno': 1.0.6(hono@5.0.6)
       '@napi-rs/keyring': 2.1.3
       '@void/deploy-cloudflare': 1.21.1
       '@void/deploy-core': 1.21.1
       '@void/edge': 1.21.1
       '@void/isr': 1.21.1
       '@void/platform': 1.21.1
-      better-auth: 1.7.32(@opentelemetry/api@1.10.0)(@sveltejs/kit@3.7.0(@opentelemetry/api@1.10.0)(@sveltejs/vite-plugin-svelte@7.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0))(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1))(svelte@5.63.0)(typescript@6.0.3))(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.10.0)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1))(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(svelte@5.63.0)(vitest@5.1.2)
+      better-auth: 1.7.32(@opentelemetry/api@1.10.0)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261217.1)(@opentelemetry/api@1.10.0)(better-sqlite3@13.2.0)(kysely@0.29.10)(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1))(mysql2@3.27.0(@types/node@26.6.12))(pg@8.23.1)(solid-js@2.0.6)(svelte@5.63.0)(vitest@5.1.2)
       better-sqlite3: 13.2.0
       blake3-jit: 1.1.1
       devalue: 6.0.4
@@ -7761,7 +7672,7 @@ snapshots:
       esbuild: 0.28.2
       get-tsconfig: 4.14.8
       gray-matter: 4.0.3
-      hono: 5.0.5
+      hono: 5.0.6
       ignore: 7.0.18
       jiti: 2.7.0
       jose: 6.3.1
@@ -7833,8 +7744,6 @@ snapshots:
       - vue
       - workerd
 
-  vscode-jsonrpc@8.2.1: {}
-
   web-streams-polyfill@3.3.3: {}
 
   which@2.0.2:
@@ -7850,35 +7759,6 @@ snapshots:
       '@cloudflare/workerd-linux-64': 1.20261217.1
       '@cloudflare/workerd-linux-arm64': 1.20261217.1
       '@cloudflare/workerd-windows-64': 1.20261217.1
-
-  wrangler@4.177.0(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2):
-    dependencies:
-      '@cloudflare/kv-asset-handler': 0.5.1
-      '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261217.1)
-      '@cloudflare/workers-types': 5.20261217.1
-      '@cloudflare/workers-utils': 0.67.1(@opentelemetry/api@1.10.0)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vitest@5.1.2)
-      '@cspotcode/source-map-support': 0.8.1
-      '@types/yargs': 17.0.24
-      devtools-protocol: 0.0.1182435
-      esbuild: 0.28.2
-      miniflare: 5.20261217.1(@types/node@26.6.12)
-      path-to-regexp: 6.3.0
-      undici: 8.13.1
-      unenv: 2.0.0-rc.24
-      workerd: 1.20261217.1
-    optionalDependencies:
-      fsevents: 2.3.3
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - '@types/node'
-      - '@vitest/browser'
-      - '@vitest/browser-preview'
-      - '@vitest/coverage-v8'
-      - '@vitest/ui'
-      - bufferutil
-      - kerberos
-      - utf-8-validate
-      - vitest
 
   ws@8.23.1: {}
 

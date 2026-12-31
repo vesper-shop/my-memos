@@ -1,21 +1,15 @@
 <script lang="ts">
   import { isSameDay, format } from "date-fns";
   import { updateQuery } from "#lib/utils/index.ts";
+  import { useRouter } from "@void/svelte";
   import { untrack } from "svelte";
-  import {
-    Button,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-  } from "@my-memos/ui";
+  import { Button } from "@ui-sdk/svelte/button";
   import { RotateCcw, Trash2, Lock } from "@lucide/svelte";
   import type { Memo } from "#lib/types.ts";
   import { createDeleteActions, createMemoChanges } from "#lib/state/memo-actions.svelte.ts";
-  import { showToast } from "#lib/state/toast.svelte.ts";
+  import { toast } from "@ui-sdk/svelte/toast";
   import { apiListMemos } from "#lib/services/memos.ts";
+  import DeleteDialog from "#lib/components/DeleteDialog.svelte";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
 
   import Masthead from "#lib/components/layout/Masthead.svelte";
@@ -34,6 +28,7 @@
     selectedDate,
   }: Props = $props();
 
+  const router = useRouter();
   const del = createDeleteActions();
   const changes = createMemoChanges();
 
@@ -72,7 +67,7 @@
             })
             .catch(() => {
               if (requestSeq !== loadRequestSeq) return;
-              showToast("error", "Failed to load more archived memos");
+              toast.error("Failed to load more archived memos");
             })
             .finally(() => {
               if (requestSeq !== loadRequestSeq) return;
@@ -118,7 +113,7 @@
     const next = initialTags.includes(tag)
       ? initialTags.filter((t) => t !== tag)
       : [...initialTags, tag];
-    updateQuery({ tags: next });
+    updateQuery(router, { tags: next });
   }
 </script>
 
@@ -128,11 +123,8 @@
 
     <!-- Page heading -->
     <div class="max-w-180 mx-auto mb-8">
-      <div class="relative inline-block">
-        <h1 class="font-serif font-semibold text-7 text-foreground leading-none">archive</h1>
-        <span class="absolute left-0 -bottom-1.5 h-0.5 w-8 rounded-sm bg-accent"></span>
-      </div>
-      <p class="text-sm text-muted-foreground mt-4">
+      <h1 class="text-lg leading-none">archive</h1>
+      <p class="text-sm text-muted-foreground mt-3">
         Archived memos — restore or permanently delete.
       </p>
     </div>
@@ -193,9 +185,9 @@
                   class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-border memo-hover-actions transition-opacity"
                 >
                   <Button
-                    variant="outline"
-                    size="sm"
-                    class="gap-1.5 font-normal text-muted-foreground"
+                    data-variant="outline"
+                    data-size="sm"
+                    class="font-normal text-muted-foreground"
                     disabled={changes.isPending(memo.id, "restore")}
                     onclick={() => changes.restore(memo.id)}
                   >
@@ -203,9 +195,9 @@
                     {changes.isPending(memo.id, "restore") ? "Restoring..." : "Restore"}
                   </Button>
                   <Button
-                    variant="destructive"
-                    size="sm"
-                    class="gap-1.5 font-normal ml-auto"
+                    data-variant="destructive"
+                    data-size="sm"
+                    class="font-normal ml-auto"
                     onclick={() => del.request(memo.id)}
                   >
                     <Trash2 size={12} />Delete
@@ -238,19 +230,10 @@
   </div>
 </div>
 
-<Dialog bind:open={del.showDeleteDialog}>
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Permanently delete this memo?</DialogTitle>
-      <DialogDescription>
-        This action cannot be undone. The memo will be permanently removed.
-      </DialogDescription>
-    </DialogHeader>
-    <DialogFooter>
-      <Button variant="outline" onclick={del.cancel} disabled={del.isDeleting}>Cancel</Button>
-      <Button variant="destructive" onclick={del.confirm} disabled={del.isDeleting}>
-        {del.isDeleting ? "Deleting…" : "Delete"}
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+<DeleteDialog
+  title="Permanently delete this memo?"
+  bind:open={del.showDeleteDialog}
+  deleting={del.isDeleting}
+  oncancel={del.cancel}
+  onconfirm={del.confirm}
+/>

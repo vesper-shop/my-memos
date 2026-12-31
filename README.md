@@ -1,11 +1,11 @@
 # my-memos
 
-A personal memo app built with SvelteKit, deployed as a Cloudflare Worker.
+A personal memo app built with Svelte and Void, deployed as a Cloudflare Worker.
 
 - **Storage** — memos live in [Vesper](https://noted-this.date) and are read and written with a my-auth personal token for Vesper (`VESPER_TOKEN`); R2 keeps the Agent's memory and KV the sessions and caches
 - **Auth** — the owner signs in with [my-auth](https://auth.yiming1234.cn); the token only reaches the data
 - **AI chat** — Cloudflare AI Gateway with memo-aware tools (list, search, create, update, delete)
-- **Stack** — SvelteKit · pnpm workspace · adapter-cloudflare
+- **Stack** — Svelte · Void Pages (`@void/svelte`) · pnpm workspace
 
 See [`docs/`](docs/) for architecture, deployment, and design system details.
 

@@ -1,9 +1,11 @@
 <script lang="ts">
+  import type { JsonValue } from "@my-memos/ai-core";
   import { MoveUpRight } from "@lucide/svelte";
+  import { Link } from "@void/svelte";
   import { readMemoSearchResult } from "#lib/chat/memo-search.ts";
   import { stripHashtags } from "#lib/utils/tags.ts";
 
-  let { output }: { output: unknown } = $props();
+  let { output }: { output: JsonValue } = $props();
 
   const result = $derived(readMemoSearchResult(output));
 </script>
@@ -11,7 +13,7 @@
 {#if result && result.memos.length > 0}
   <div class="memo-results" aria-label={`Memo results for ${result.query}`}>
     {#each result.memos as memo (memo.id)}
-      <a class="memo-result" href={`/#memo-${memo.id}`} aria-label="Open memo">
+      <Link class="memo-result" href={`/#memo-${memo.id}`} aria-label="Open memo">
         <div class="memo-meta">
           <time datetime={memo.createdAt}>
             {new Date(memo.createdAt).toLocaleDateString(undefined, {
@@ -28,7 +30,7 @@
             {#each memo.tags as tag (tag)}<span>#{tag}</span>{/each}
           </div>
         {/if}
-      </a>
+      </Link>
     {/each}
   </div>
 {/if}
@@ -40,7 +42,7 @@
     margin-block: 4px;
   }
 
-  .memo-result {
+  .memo-results :global(.memo-result) {
     display: block;
     overflow: hidden;
     border: 1px solid var(--color-border);
@@ -54,12 +56,12 @@
       background-color var(--duration-fast);
   }
 
-  .memo-result:hover {
+  .memo-results :global(.memo-result:hover) {
     border-color: var(--color-border-strong);
     background: var(--color-background);
   }
 
-  .memo-result:focus-visible {
+  .memo-results :global(.memo-result:focus-visible) {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }

@@ -1,7 +1,7 @@
-import { INVALID_SPAN_CONTEXT, trace } from "@opentelemetry/api";
-import type { Cookies, RequestEvent, ServerLoadEvent } from "@sveltejs/kit";
-import type { RouteId, RouteParams } from "$app/types";
+import { Hono, type MiddlewareHandler } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { defineMiddleware, type CloudContext, type CloudEnv } from "void";
 import { z } from "zod";
 import { ISSUER, RESOURCE, type Owner } from "#lib/server/account.ts";
 
@@ -277,71 +277,45 @@ export async function fakeFetch(input: RequestInfo | URL, init: RequestInit = {}
   return handler ? handler(request) : new Response("not found", { status: 404 });
 }
 
-export function cookieJar(initial: Record<string, string> = {}): Cookies {
-  const values = new Map(Object.entries(initial));
-  return {
-    get: (name) => values.get(name),
-    getAll: () => [...values].map(([name, value]) => ({ name, value })),
-    set: (name, value) => {
-      values.set(name, value);
-    },
-    delete: (name) => {
-      values.delete(name);
-    },
-    serialize: (name, value) => `${name}=${value}`,
-    parse: (header) => {
-      const [name, value] = header.split(";")[0].split("=");
-      return { name, value };
-    },
-  };
-}
-
 export const OWNER: Owner = {
   name: "owner",
   image: null,
 };
 
-const span = trace.wrapSpanContext(INVALID_SPAN_CONTEXT);
-
 export function request(path: string, init: RequestInit = {}) {
   return new Request(new URL(path, "https://memos.example.com"), init);
 }
 
-export function requestEvent<Route extends RouteId>(
-  route: Route,
-  params: RouteParams<Route>,
+export async function respond<Result>(
+  handler: (c: CloudContext) => Result,
+  route: string,
   incoming: Request,
   user: Owner | null = null,
-  cookies: Cookies = cookieJar(),
-): RequestEvent<RouteParams<Route>, Route> {
-  return {
-    cookies,
-    fetch,
-    getClientAddress: () => "127.0.0.1",
-    locals: { user },
-    params,
-    platform: {},
-    request: incoming,
-    route: { id: route },
-    setHeaders: () => {},
-    url: new URL(incoming.url),
-    isDataRequest: false,
-    isSubRequest: false,
-    isRemoteRequest: false,
-    tracing: { enabled: false, root: span, current: span },
-  };
+): Promise<Response> {
+  const app = site();
+  app.all(
+    route.replace(/\[(\w+)\]/g, ":$1"),
+    defineMiddleware(async (c) => {
+      c.set("shared", { user });
+      const result = await handler(c);
+      return result instanceof Response ? result : Response.json(result);
+    }),
+  );
+  return app.fetch(incoming);
 }
 
-export function loadEvent<Route extends RouteId>(
-  route: Route,
-  params: RouteParams<Route>,
-  incoming: Request,
-  user: Owner | null = null,
-): ServerLoadEvent<RouteParams<Route>, { user: Owner | null }, Route> {
-  return {
-    ...requestEvent(route, params, incoming, user),
-    parent: async () => ({ user }),
-    depends: () => {},
-    untrack: (fn) => fn(),
-  };
+export async function visit(middleware: MiddlewareHandler<CloudEnv>, incoming: Request) {
+  const app = site();
+  app.use(middleware);
+  app.all("*", (c) => Response.json({ page: c.req.path, shared: c.get("shared") }));
+  return app.fetch(incoming);
+}
+
+function site() {
+  const app = new Hono<CloudEnv>();
+  app.onError((error) => {
+    if (error instanceof HTTPException) return error.getResponse();
+    throw error;
+  });
+  return app;
 }

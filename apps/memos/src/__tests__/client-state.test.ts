@@ -1,9 +1,14 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { Memo } from "#lib/types.ts";
 
-const navigation = vi.hoisted(() => ({ goto: vi.fn(), invalidateAll: vi.fn(async () => {}) }));
-vi.mock("$app/navigation", () => navigation);
+const { router, toast } = vi.hoisted(() => ({
+  router: { visit: vi.fn(), refresh: vi.fn(async () => {}) },
+  toast: { success: vi.fn(), error: vi.fn() },
+}));
+vi.mock("@void/svelte", () => ({ useRouter: () => router }));
+vi.mock("@ui-sdk/svelte/toast", () => ({ toast }));
 
+import { useRouter } from "@void/svelte";
 import { Chat } from "#lib/chat/chat.svelte.ts";
 import type { ChatEvent } from "#lib/chat/types.ts";
 import {
@@ -14,8 +19,6 @@ import {
   apiUpdateMemo,
 } from "#lib/services/memos.ts";
 import { createDeleteActions, createMemoChanges } from "#lib/state/memo-actions.svelte.ts";
-import { createTagAutocomplete } from "#lib/state/tag-autocomplete.svelte.ts";
-import { dismiss, showToast, toasts } from "#lib/state/toast.svelte.ts";
 import { updateQuery } from "#lib/utils/index.ts";
 
 const memo: Memo = {
@@ -48,11 +51,6 @@ const lines = (...events: ChatEvent[]) => events.map((event) => `${JSON.stringif
 
 beforeEach(() => {
   vi.clearAllMocks();
-  toasts.splice(0);
-});
-
-afterEach(() => {
-  vi.useRealTimers();
 });
 
 describe("chat store", () => {
@@ -162,7 +160,7 @@ describe("memo actions", () => {
     expect(changes.isPending("m1", "favorite")).toBe(false);
     changes.toggleFavorite(memo);
     await vi.waitFor(() => expect(changes.isPending("m1", "pin")).toBe(false));
-    expect(toasts.map((toast) => toast.title)).toEqual(["Memo pinned"]);
+    expect(toast.success.mock.calls).toEqual([["Memo pinned"]]);
 
     for (const run of [
       () => changes.togglePin({ ...memo, pinned: true }),
@@ -171,11 +169,11 @@ describe("memo actions", () => {
       () => changes.archive("m1"),
       () => changes.restore("m1"),
     ]) {
-      const shown = toasts.length;
+      const shown = toast.success.mock.calls.length;
       run();
-      await vi.waitFor(() => expect(toasts).toHaveLength(shown + 1));
+      await vi.waitFor(() => expect(toast.success).toHaveBeenCalledTimes(shown + 1));
     }
-    expect(toasts.map((toast) => toast.title)).toEqual([
+    expect(toast.success.mock.calls.flat()).toEqual([
       "Memo pinned",
       "Memo unpinned",
       "Memo added to favorites",
@@ -189,8 +187,9 @@ describe("memo actions", () => {
     vi.stubGlobal("fetch", failing("Gone", 404));
     const changes = createMemoChanges();
     changes.archive("m1");
-    await vi.waitFor(() => expect(toasts).toHaveLength(1));
-    expect(toasts[0]).toMatchObject({ title: "Failed to archive memo", description: "Gone" });
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("Failed to archive memo", { description: "Gone" }),
+    );
 
     const deletion = createDeleteActions();
     deletion.confirm();
@@ -199,7 +198,7 @@ describe("memo actions", () => {
     deletion.confirm();
     expect(deletion.isDeleting).toBe(true);
     await vi.waitFor(() => expect(deletion.isDeleting).toBe(false));
-    expect(toasts[1]).toMatchObject({ title: "Failed to delete memo", description: "Gone" });
+    expect(toast.error).toHaveBeenLastCalledWith("Failed to delete memo", { description: "Gone" });
 
     vi.stubGlobal(
       "fetch",
@@ -208,7 +207,7 @@ describe("memo actions", () => {
     deletion.request("m1");
     deletion.confirm();
     await vi.waitFor(() => expect(deletion.pendingDeleteId).toBeNull());
-    expect(toasts[2]).toMatchObject({ title: "Memo deleted" });
+    expect(toast.success).toHaveBeenLastCalledWith("Memo deleted");
     deletion.request("m2");
     deletion.showDeleteDialog = false;
     deletion.cancel();
@@ -216,60 +215,13 @@ describe("memo actions", () => {
   });
 });
 
-describe("tag autocomplete", () => {
-  const key = (name: string) => {
-    const prevent = vi.fn();
-    return { event: { key: name, preventDefault: prevent }, prevent };
-  };
-
-  it("suggests tags after a hash and inserts the chosen one", () => {
-    const names = ["life", "learning", "code"];
-    const ac = createTagAutocomplete(() => names);
-    ac.onValueChange("Today #l");
-    expect(ac.open).toBe(true);
-    expect(ac.suggestions).toEqual(["life", "learning"]);
-    ac.activeIndex = 1;
-    const tab = key("Tab");
-    expect(ac.onKeydown(tab.event)).toBe("Today #learning ");
-    expect(tab.prevent).toHaveBeenCalled();
-    expect(ac.open).toBe(false);
-    expect(ac.onKeydown(key("Tab").event)).toBeNull();
-
-    ac.onValueChange("#");
-    expect(ac.suggestions).toEqual(names);
-    expect(ac.onKeydown(key("Escape").event)).toBeNull();
-    expect(ac.open).toBe(false);
-    ac.onValueChange("#c");
-    expect(ac.onKeydown(key("Enter").event)).toBeNull();
-    ac.close();
-    expect(ac.open).toBe(false);
-    ac.onValueChange("plain");
-    expect(ac.select("code")).toBeNull();
-  });
-
-  it("stays closed without known tags", () => {
-    const ac = createTagAutocomplete(() => []);
-    ac.onValueChange("#x");
-    expect(ac.open).toBe(false);
-    expect(ac.suggestions).toEqual([]);
-  });
-});
-
-describe("toasts and query updates", () => {
-  it("dismisses toasts after a delay", () => {
-    vi.useFakeTimers();
-    showToast("success", "Saved");
-    expect(toasts).toHaveLength(1);
-    vi.advanceTimersByTime(4000);
-    expect(toasts).toHaveLength(0);
-    dismiss("missing");
-  });
-
+describe("query updates", () => {
   it("writes filters into the URL", () => {
     vi.stubGlobal("window", { location: { href: "https://memos.example.com/?search=old&tags=a" } });
-    updateQuery({ search: null, tags: ["life", "code"], sort: "updated", view: [] });
-    expect(navigation.goto).toHaveBeenCalledWith("/?tags=life%2Ccode&sort=updated", {
-      reset: false,
-    });
+    updateQuery(useRouter(), { search: null, tags: ["life", "code"], sort: "updated", view: [] });
+    expect(router.visit).toHaveBeenCalledWith(
+      new URL("https://memos.example.com/?tags=life%2Ccode&sort=updated"),
+      { preserveScroll: true },
+    );
   });
 });

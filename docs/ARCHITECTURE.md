@@ -1,23 +1,22 @@
 # Architecture
 
-This repository is a `pnpm` workspace with one deployable app and two reusable packages.
+This repository is a `pnpm` workspace with one deployable app and one reusable package.
 
 ## Repository Layout
 
 | Path                                                      | Role                                                          |
 | --------------------------------------------------------- | ------------------------------------------------------------- |
-| [apps/memos](../apps/memos)                               | Main SvelteKit application deployed to Cloudflare Workers     |
-| [packages/ui](../packages/ui)                             | Shared Svelte UI components, theme tokens, and local demo app |
+| [apps/memos](../apps/memos)                               | Main Svelte application deployed to Cloudflare Workers        |
 | `packages/ai-core`                                        | Platform-neutral pi Agent runtime and MCP client adapter      |
 | [docs](../docs)                                           | Maintainer-facing documentation                               |
-| [apps/memos/void.config.ts](../apps/memos/void.config.ts) | Cloudflare Worker settings, bindings, and Void framework mode |
+| [apps/memos/void.config.ts](../apps/memos/void.config.ts) | Void routing and page head, Cloudflare settings and bindings  |
 | [apps/memos/env.ts](../apps/memos/env.ts)                 | Typed configuration and secret schema read through `void/env` |
 
 ## High-Level System
 
 ```text
 Browser (in-memory Svelte Chat store)
-  -> SvelteKit POST /api/chat with the complete current-page transcript
+  -> POST /api/chat with the complete current-page transcript
   -> typed NDJSON agent events
   -> @my-memos/ai-core / pi Agent
   -> in-process MCP client with automatic protocol negotiation -> /api/mcp handler
@@ -34,12 +33,16 @@ Browser (in-memory Svelte Chat store)
 
 The deployable application is the `@my-memos/app` workspace package defined in [apps/memos/package.json](../apps/memos/package.json).
 
-Void is configured at [apps/memos/void.config.ts](../apps/memos/void.config.ts), beside the SvelteKit package it prepares and deploys. `inference.appType` stays `framework`, so SvelteKit keeps routing and rendering. The SvelteKit Cloudflare adapter reads the generated `.void-wrangler.jsonc`. The repository-root scripts delegate Void commands to this workspace package. The app has no database.
+Void is configured at [apps/memos/void.config.ts](../apps/memos/void.config.ts), beside the package it prepares and deploys. Void Pages does routing and rendering through `@void/svelte`; there is no SvelteKit. The repository-root scripts delegate Void commands to this workspace package. The app has no database.
 
 Key areas:
 
-- [apps/memos/src/routes](../apps/memos/src/routes)
-  Page routes and API endpoints.
+- [apps/memos/pages](../apps/memos/pages)
+  Pages, each with a `*.server.ts` companion that exports its `loader` and `head`.
+- [apps/memos/routes](../apps/memos/routes)
+  API endpoints, sign-in, feeds and discovery documents.
+- [apps/memos/middleware](../apps/memos/middleware)
+  Cross-site form protection, Markdown negotiation, and the owner session as `shared.user`.
 - [apps/memos/src/lib/server](../apps/memos/src/lib/server)
   Server-only auth, filters, domain services, and the Vesper client.
   - `apps/memos/src/lib/server/account.ts`
@@ -54,25 +57,14 @@ Key areas:
   - `apps/memos/src/lib/server/mcp`
     MCP server, authentication, schemas, structured errors, typed domain operations, and MCP-only utilities. Shared contracts live in `types.ts`; implementation files import them instead of redeclaring local aliases.
 - [apps/memos/src/lib/components](../apps/memos/src/lib/components)
-  App-specific Svelte UI not exported as reusable package components.
+  Svelte UI built from `@ui-sdk/svelte` parts, with styles from `@my-design/ui`.
   `views/` holds the `Home`, `Chat`, `Archive` and `Favorites` views, built on the masthead layout and timeline feed.
-
-### Package: `packages/ui`
-
-The shared package `@my-memos/ui` exports:
-
-- reusable UI primitives from [packages/ui/src/components](../packages/ui/src/components)
-  - Includes the `Timeline` component and `TimelineGroup` type used by the new layout feed.
-- theme and utility helpers from [packages/ui/src/lib](../packages/ui/src/lib)
-- CSS entrypoints exposed in [packages/ui/package.json](../packages/ui/package.json)
-
-It also contains a local demo surface in [packages/ui/dev](../packages/ui/dev) for component iteration.
 
 ### Package: `packages/ai-core`
 
-`@my-memos/ai-core` pins `@earendil-works/pi-agent-core` and `@earendil-works/pi-ai` to the same exact version. It owns pi Agent construction, OpenAI-compatible model descriptors, automatic MCP version negotiation, MCP-to-pi tool adaptation, cancellation, and runtime events. The current client negotiates `2026-07-28` and can fall back to the stateless `2025-11-25` handshake. It has no application tool names, SvelteKit, Better Auth, D1, R2, KV, or Cloudflare imports. Mutation sequencing is derived from standard MCP tool annotations. It deliberately has no budgets, snapshots, persistence, thread IDs, retry, or regeneration API.
+`@my-memos/ai-core` pins `@earendil-works/pi-agent-core` and `@earendil-works/pi-ai` to the same exact version. It owns pi Agent construction, OpenAI-compatible model descriptors, automatic MCP version negotiation, MCP-to-pi tool adaptation, cancellation, and runtime events. The current client negotiates `2026-07-28` and can fall back to the stateless `2025-11-25` handshake. It has no application tool names, Void, Better Auth, D1, R2, KV, or Cloudflare imports. Mutation sequencing is derived from standard MCP tool annotations. It deliberately has no budgets, snapshots, persistence, thread IDs, retry, or regeneration API.
 
-Its public contracts are collected in `packages/ai-core/src/types.ts`; small pure conversion helpers live in `utils.ts`. Tests are isolated under each package or app's `src/__tests__` directory. App tests replace `cloudflare:workers` and `#env` with in-memory fixtures and a fake Vesper API; `pnpm coverage` fails when the app or the packages fall below 80% statements, branches, functions or lines across their `.ts` files. `pnpm e2e` drives the app in Chromium through `apps/memos/e2e`: it starts the dev server in the `test` mode, whose KV and R2 are local, with fake Vesper and my-auth answers preloaded. Server code imports hashtag parsing directly from `apps/memos/src/lib/utils/tags.ts`, so it never loads the browser navigation utilities.
+Its public contracts are collected in `packages/ai-core/src/types.ts`; small pure conversion helpers live in `utils.ts`. Tests are isolated under each package or app's `src/__tests__` directory. App tests replace `cloudflare:workers` and `#env` with in-memory fixtures and a fake Vesper API; `pnpm coverage` fails when the app or the packages fall below 80% statements, branches, functions or lines across their `.ts` files. `pnpm e2e` drives the app in Chromium through `apps/memos/e2e`: it builds the Worker and serves it through `void/testing` with local KV and R2 and fake Vesper and my-auth answers. Server code imports hashtag parsing directly from `apps/memos/src/lib/utils/tags.ts`, so it never loads the browser navigation utilities.
 
 The app uses a small local chat protocol under `apps/memos/src/lib/chat`: shared message/event types, Zod validation at the HTTP boundary, and a page-local Svelte store. One assistant UI turn contains the ordered pi steps around tool execution, so the page renders one message/avatar while transcript conversion still restores `assistant -> toolResult -> assistant` ordering. It does not depend on the Vercel AI SDK. TypeBox remains an implementation dependency of pi itself, but `ai-core` consumes its schema types through `@earendil-works/pi-ai` instead of declaring TypeBox directly.
 
@@ -89,7 +81,7 @@ The app uses a small local chat protocol under `apps/memos/src/lib/chat`: shared
 - Authenticated users can toggle `view=public` to browse only public memos without private memo data in the page payload.
 - The new home search control accepts `sort=updated` to show card results ordered by `updated_at`; the default timeline remains grouped by `created_at`.
 
-The main page load lives in [apps/memos/src/routes/+page.server.ts](../apps/memos/src/routes/+page.server.ts).
+The main page load lives in [apps/memos/pages/index.server.ts](../apps/memos/pages/index.server.ts).
 
 ### Crawler Discovery
 
@@ -120,7 +112,7 @@ neutralized.
 - `/archive` is authenticated only.
 - Loads archived memos.
 
-Route loader: [apps/memos/src/routes/archive/+page.server.ts](../apps/memos/src/routes/archive/+page.server.ts)
+Route loader: [apps/memos/pages/archive.server.ts](../apps/memos/pages/archive.server.ts)
 
 ### Favorites Page
 
@@ -130,7 +122,7 @@ Route loader: [apps/memos/src/routes/archive/+page.server.ts](../apps/memos/src/
 - Owns the X/Twitter import form. Imported posts are created as favorite memos so they appear in
   the current list after invalidation; the home page does not expose this form.
 
-Route loader: `apps/memos/src/routes/favorites/+page.server.ts`
+Route loader: `apps/memos/pages/favorites.server.ts`
 
 ### Chat Page
 
@@ -139,7 +131,7 @@ Route loader: `apps/memos/src/routes/favorites/+page.server.ts`
 - Chat messages exist only in the current page's `Chat` instance. Refreshing or leaving the page discards them.
 - Every request sends the full page transcript; the server performs one stateless pi Agent run.
 
-Route loader: [apps/memos/src/routes/chat/+page.server.ts](../apps/memos/src/routes/chat/+page.server.ts)
+Route loader: [apps/memos/pages/chat.server.ts](../apps/memos/pages/chat.server.ts)
 
 ## Authentication
 
@@ -150,8 +142,8 @@ authorization-code flow with PKCE as the public my-auth client `memos` (a first-
 `oauthClient`, redirect `https://memos.kawa.ee/auth/callback`). `/auth/callback` exchanges the code,
 reads userinfo, accepts the sign-in only when `sub` equals `OWNER_ID` (a var in `void.config.ts`) and
 sets an `HttpOnly` session cookie whose id lives in KV for 30 days. The callback stores the name and
-avatar the header card shows. `/auth/sign-out` deletes the session. `locals.user` is that profile or
-`null`.
+avatar the header card shows. `/auth/sign-out` deletes the session. `shared.user` is that profile or
+`null`. Writes without a Bearer token must come from this origin (`middleware/01.csrf.ts`).
 
 ## Memo Storage Model
 
@@ -175,7 +167,7 @@ Memo server logic lives under `apps/memos/src/lib/server/memos`.
 - `service.ts` owns create, update and delete through the Vesper API.
 - `cache.ts` owns generated OG cache invalidation in KV.
 
-SvelteKit routes validate transport input and map typed domain errors to HTTP responses. MCP
+Routes validate transport input and map typed domain errors to HTTP responses. MCP
 operations call memo domain functions.
 
 X post import accepts only HTTPS status URLs on `x.com` or `twitter.com`, extracts the numeric post
@@ -193,7 +185,7 @@ for the memo body in R2.
 
 ### `/api/memos`
 
-File: [apps/memos/src/routes/api/memos/+server.ts](../apps/memos/src/routes/api/memos/+server.ts)
+File: [apps/memos/routes/api/memos/index.ts](../apps/memos/routes/api/memos/index.ts)
 
 - `GET`
   Paginated memo list. Accepts `cursor` (base64-encoded compound cursor), `limit` (default 25, max 100), `search` (at most 48 UTF-8 bytes), `date` (a valid `YYYY-MM-DD` value), `tags` (comma-separated), `publicOnly`, `archivedOnly`, `favoritesOnly`, `sortByUpdated` query params. `favoritesOnly` requires authentication. Returns `{ memos: Memo[], nextCursor: string | null }`. Used by the client for infinite-scroll loading. Any site may read it from the browser, but only without cookies, so it sees public memos; kawa.ee does.
@@ -202,7 +194,7 @@ File: [apps/memos/src/routes/api/memos/+server.ts](../apps/memos/src/routes/api/
 
 ### `/api/memos/[id]`
 
-File: [apps/memos/src/routes/api/memos/[id]/+server.ts](../apps/memos/src/routes/api/memos/[id]/+server.ts)
+File: [apps/memos/routes/api/memos/[id]/index.ts](../apps/memos/routes/api/memos/[id]/index.ts)
 
 - `PATCH`
   Updates content, tags, visibility, pin state, favorite state, or archive state.
@@ -217,7 +209,7 @@ File: [apps/memos/src/routes/api/memos/[id]/+server.ts](../apps/memos/src/routes
 
 ### `/api/chat`
 
-File: [apps/memos/src/routes/api/chat/+server.ts](../apps/memos/src/routes/api/chat/+server.ts)
+File: [apps/memos/routes/api/chat.ts](../apps/memos/routes/api/chat.ts)
 
 Behavior:
 
@@ -257,7 +249,7 @@ only:
 - `GET /api/tags` returns tag counts.
 
 The OpenAPI 3.1 description is a static asset at
-[apps/memos/static/api/openapi.json](../apps/memos/static/api/openapi.json); update it with
+[apps/memos/public/api/openapi.json](../apps/memos/public/api/openapi.json); update it with
 any REST route change.
 
 `POST /api/mcp` exposes the same allowlist through a stateless MCP handler. It serves the modern

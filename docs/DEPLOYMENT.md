@@ -2,11 +2,11 @@
 
 This repository is deployed as a Cloudflare Worker backed by KV, R2 and Durable Objects. Memos live in Vesper.
 
-The runnable app is the SvelteKit project in [apps/memos](../apps/memos), built to Cloudflare output and served by the generated SvelteKit Worker entry. Cloudflare settings live in [apps/memos/void.config.ts](../apps/memos/void.config.ts). Void materializes `apps/memos/.void-wrangler.jsonc` from it whenever `voidPlugin()` loads or a `void` command needs Cloudflare config; the SvelteKit adapter reads that file. That generated file is gitignored. [apps/memos/void.lock.json](../apps/memos/void.lock.json) records the resolved resource IDs.
+The runnable app is [apps/memos](../apps/memos), built by Void Pages into one Worker with its static assets. Cloudflare settings live in [apps/memos/void.config.ts](../apps/memos/void.config.ts); [apps/memos/void.lock.json](../apps/memos/void.lock.json) records the resolved resource IDs.
 
 ## Runtime Shape
 
-- App runtime: `SvelteKit + @sveltejs/adapter-cloudflare + Void`
+- App runtime: `Void Pages + @void/svelte`
 - Package manager: `pnpm`
 - Workspace layout: `apps/*` and `packages/*`
 - Worker name: `my-memos`
@@ -25,9 +25,9 @@ The current Worker expects these bindings to exist:
 | -------------- | ------ | ------------------------------- |
 | `MEMOS_CACHE`  | KV     | Sessions, profile, tags, caches |
 | `MEMOS_BUCKET` | R2     | Agent files                     |
-| `ASSETS`       | Assets | Built SvelteKit client assets   |
+| `ASSETS`       | Assets | Built client assets             |
 
-Current binding names and IDs live in the `cloudflare` field of [apps/memos/void.config.ts](../apps/memos/void.config.ts). Runtime TypeScript declarations live in [apps/memos/src/lib/server/types.ts](../apps/memos/src/lib/server/types.ts) (`AppEnv`), which [apps/memos/src/app.d.ts](../apps/memos/src/app.d.ts) merges into `Cloudflare.Env`. Server code reads bindings with `import { env } from "cloudflare:workers"`; SvelteKit 3 and `@sveltejs/adapter-cloudflare` 8 no longer provide `platform`. The adapter reads `./.void-wrangler.jsonc`.
+Current binding names and IDs live in the `cloudflare` field of [apps/memos/void.config.ts](../apps/memos/void.config.ts). Runtime TypeScript declarations live in [apps/memos/src/lib/server/types.ts](../apps/memos/src/lib/server/types.ts) (`AppEnv`), which [apps/memos/src/app.d.ts](../apps/memos/src/app.d.ts) merges into `Cloudflare.Env`. Server code reads bindings with `import { env } from "cloudflare:workers"`.
 
 ## Required Environment Variables
 
@@ -41,7 +41,7 @@ Configuration values are declared and validated in [apps/memos/env.ts](../apps/m
 | `TAVILY_API_KEY` | yes                 | Tavily API key for web search                       |
 | `VESPER_TOKEN`   | yes                 | my-auth personal token for Vesper reads and writes  |
 
-Local development reads the variables above from `apps/memos/.env`, the only local env file Void supports; Void refuses to start when `.env.example` or `.env.local` exist. Production builds switch Vite's `envDir` to `.void/build-env`, so local secrets are not copied into Worker vars. Production values are Worker secrets managed with `void secret`, not committed files or plaintext `vars`; keys with a default in `env.ts` need no secret. Run `pnpm --filter @my-memos/app exec void env check` to validate `.env`.
+Local development reads the variables above from `apps/memos/.env`, the only local env file Void supports; Void refuses to start when `.env.example` or `.env.local` exist. Production values are Worker secrets managed with `void secret`, not committed files or plaintext `vars`; keys with a default in `env.ts` need no secret. Run `pnpm --filter @my-memos/app exec void env check` to validate `.env`.
 
 ## External Access
 
@@ -66,9 +66,9 @@ pnpm deploy
 What each step does:
 
 - `pnpm build`
-  Builds `@my-memos/app` and writes Cloudflare output to `apps/memos/.svelte-kit/cloudflare`.
+  Builds `@my-memos/app` and writes the Worker and its assets to `apps/memos/.cloudflare/output`.
 - `pnpm deploy`
-  Runs `void deploy --platform cloudflare` from the `@my-memos/app` workspace, builds the SvelteKit framework target and uploads its Worker and assets using the app-local configuration.
+  Runs `void deploy --platform cloudflare` from the `@my-memos/app` workspace, builds the app and uploads its Worker and assets.
 
 Pushes to `main` also deploy through Cloudflare Workers Builds. Its trigger runs `pnpm check && pnpm test && pnpm run build` and then `pnpm run deploy` from the repository root, so a failing check or test stops the deploy. GitHub Actions (`.github/workflows/commit-ci.yml`) runs on pull requests only. The deploy is authenticated by the build token that Workers Builds injects as `CLOUDFLARE_API_TOKEN`. `void deploy` builds with `inference.build` (`pnpm run build`, which runs `vp build`) because the workspace has no standalone `vite` binary for Void's default `vite build`. The deploy command is stored in the Cloudflare build trigger, not in this repository; plain `wrangler deploy` no longer works because the repository has no `wrangler.json`.
 
@@ -77,8 +77,6 @@ Secret changes are a separate operation, not part of every code deployment. Run 
 `void secret` reads the deploy platform from the gitignored `apps/memos/.void/project.json`. On a new machine, run `pnpm --filter @my-memos/app exec void connect --platform cloudflare` once before using them.
 
 Chat uses the custom-provider `gateway.ai.cloudflare.com/v1/{account}/default/custom-opencode/v1` endpoint with `deepseek-v4.1-flash`. Configure the `custom-opencode` provider with an upstream base URL that resolves `/v1/chat/completions`, then store its API key under the `default` Gateway's Provider Keys with the `default` alias. The Worker sends `cf-aig-authorization` and no upstream credentials; Cloudflare injects the stored provider key, so these calls use provider BYOK rather than Unified Billing. OpenCode requires `x-opencode-session` to route requests; the Worker sets it to the conversation's first user message ID, which stays stable across turns. The deprecated `/compat/chat/completions` endpoint and the Unified Billing REST endpoint are not used.
-
-`apps/memos/vite.config.ts` targets `webworker` for SSR and resolves `workerd` before the `node` fallback. This selects the MCP client's Worker-specific validator shim while preserving Node-only export fallbacks used by transitive dependencies. Removing `workerd` makes Rolldown select the MCP Node validator and emit a top-level `createRequire`, which Cloudflare rejects during version validation; adding `browser` selects browser code that reads `window` when the Worker loads.
 
 ## Local Development
 

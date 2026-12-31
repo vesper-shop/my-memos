@@ -1,4 +1,6 @@
-import env from "#env";
+import { env } from "cloudflare:workers";
+import settings from "#env";
+import { getMemo, listPublicMemos } from "#lib/server/memos/index.ts";
 import { stripMarkdown } from "#lib/server/og/index.ts";
 import { SITE_DESCRIPTION, SITE_NAME } from "#lib/site.ts";
 import type { Memo } from "#lib/types.ts";
@@ -11,7 +13,7 @@ const TITLE_LENGTH = 60;
 const DISALLOWED_PATHS = ["/api/", "/archive", "/favorites", "/chat"];
 
 export function siteOrigin(): URL {
-  return new URL(env.SITE_URL);
+  return new URL(settings.SITE_URL);
 }
 
 export function memoUrl(origin: URL, id: string): string {
@@ -152,4 +154,19 @@ export function discoveryResponse(body: string, contentType: string): Response {
       "X-Content-Type-Options": "nosniff",
     },
   });
+}
+
+export async function llmsResponse(): Promise<Response> {
+  const memos = await listPublicMemos(env, DISCOVERY_MEMO_LIMIT);
+  return discoveryResponse(createLlmsText(memos, siteOrigin()), "text/plain; charset=utf-8");
+}
+
+export async function memoMarkdownResponse(id: string): Promise<Response> {
+  const memo = await getMemo(env, id);
+  if (!memo || memo.visibility === "private" || memo.archived) {
+    return Response.json({ error: "Memo not found." }, { status: 404 });
+  }
+  const response = discoveryResponse(memo.content, "text/markdown; charset=utf-8");
+  response.headers.set("Link", `<${memoUrl(siteOrigin(), memo.id)}>; rel="canonical"`);
+  return response;
 }

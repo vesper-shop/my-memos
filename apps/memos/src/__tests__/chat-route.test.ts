@@ -4,14 +4,14 @@ import { z } from "zod";
 import type { ChatMessage } from "#lib/chat/types.ts";
 import type { Owner } from "#lib/server/account.ts";
 import { loadPromptMemory } from "#lib/server/chat/prompt-cache.ts";
-import { POST as chatRoute } from "../routes/api/chat/+server";
+import { POST as chatRoute } from "../../routes/api/chat";
 import {
+  respond,
   entry,
   fakeFetch,
   files,
   OWNER,
   request,
-  requestEvent,
   resetCloudflare,
   vesper,
   web,
@@ -70,8 +70,11 @@ const history: ChatMessage[] = [
 ];
 
 const post = async (body: string, user: Owner | null = OWNER) => {
-  const response = await chatRoute(
-    requestEvent("/api/chat", {}, request("/api/chat", { method: "POST", body }), user),
+  const response = await respond(
+    chatRoute,
+    "/api/chat",
+    request("/api/chat", { method: "POST", body }),
+    user,
   );
   return { response, events: (await response.text()).split("\n").filter(Boolean) };
 };

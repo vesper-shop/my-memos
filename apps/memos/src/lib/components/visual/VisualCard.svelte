@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Card, CardContent, CardHeader, CardTitle } from "@my-memos/ui";
+  import type { JsonValue } from "@my-memos/ai-core";
   import { MermaidRenderer, SvgRenderer, VisualFrame } from "#lib/components/visual/index.ts";
   import { renderChartSchema } from "#lib/visual/chart.ts";
   import { renderMermaidSchema } from "#lib/visual/mermaid.ts";
@@ -37,7 +37,7 @@
 
   interface ParseConfig {
     schema: {
-      safeParse: (v: unknown) => {
+      safeParse: (v: JsonValue) => {
         success: boolean;
         data?: ParseData | undefined;
         error?: { issues?: { message: string }[] };
@@ -61,7 +61,7 @@
 
   function parseGeneric(
     name: string,
-    value: unknown,
+    value: JsonValue,
     loading: boolean,
     cfg: ParseConfig,
   ): ParseResult {
@@ -92,7 +92,7 @@
     return { value: visual, message: "" };
   }
 
-  function parseVisualSpec(name: string, value: unknown, streaming: boolean): ParseResult {
+  function parseVisualSpec(name: string, value: JsonValue, streaming: boolean): ParseResult {
     switch (name) {
       case "render_chart":
         return parseGeneric(name, value, streaming, {
@@ -141,11 +141,11 @@
 </script>
 
 <div class="w-full {maxWidthClass}">
-  <Card class={parsed.value ? "" : "border-destructive/30 bg-destructive/5"}>
-    <CardHeader class="pb-2">
-      <CardTitle class="text-sm font-medium">{title}</CardTitle>
-    </CardHeader>
-    <CardContent>
+  <div data-slot="card">
+    {#if title}
+      <h2 data-slot="card-title">{title}</h2>
+    {/if}
+    <div data-slot="card-content">
       {#if parsed.value}
         {#if parsed.value.type === "chart"}
           <VisualFrame
@@ -179,6 +179,6 @@
       {:else}
         <p class="text-xs text-muted-foreground">{parsed.message}</p>
       {/if}
-    </CardContent>
-  </Card>
+    </div>
+  </div>
 </div>

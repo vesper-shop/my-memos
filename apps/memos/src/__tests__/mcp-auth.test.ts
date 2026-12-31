@@ -2,9 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { isOwnerRequest } from "#lib/server/oauth.ts";
 const OWNER = {
   name: "owner",
-  email: "@owner",
   image: null,
-  href: "https://owner.noted-this.date/",
 };
 
 describe("isOwnerRequest", () => {

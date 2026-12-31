@@ -1,42 +1,52 @@
 <script lang="ts">
-  import { cn } from "@my-memos/ui";
+  import {
+    TriggerMenu,
+    TriggerMenuContent,
+    TriggerMenuInput,
+    TriggerMenuItem,
+    TriggerMenuList,
+  } from "@ui-sdk/svelte/trigger-menu";
 
   interface Props {
-    value?: string;
-    placeholder?: string;
-    class?: string;
-    onkeydown?: (e: KeyboardEvent) => void;
-    ontextchange?: (value: string) => void;
-    onblur?: () => void;
-    editorElement?: HTMLTextAreaElement | null;
+    value: string;
+    tags: string[];
+    placeholder: string;
+    class: string;
+    onsubmit: () => void;
   }
 
-  let {
-    value = $bindable(""),
-    placeholder = "",
-    class: extraClass = "",
-    onkeydown,
-    ontextchange,
-    onblur,
-    editorElement = $bindable(null),
-  }: Props = $props();
+  let { value = $bindable(), tags, placeholder, class: className, onsubmit }: Props = $props();
 
-  function handleInput(e: Event) {
-    const target = e.target as HTMLTextAreaElement;
-    ontextchange?.(target.value);
-  }
-
-  function handleKeydown(e: KeyboardEvent) {
-    onkeydown?.(e);
-  }
+  let query = $state("");
+  const matches = $derived(tags.filter((tag) => tag.toLowerCase().startsWith(query.toLowerCase())));
 </script>
 
-<textarea
-  bind:value
-  bind:this={editorElement}
-  {placeholder}
-  oninput={handleInput}
-  onkeydown={handleKeydown}
-  {onblur}
-  class={cn("md-editor", extraClass)}
-></textarea>
+<TriggerMenu
+  triggers={[{ char: "#", pattern: /[\p{Letter}\p{Number}_\-/]/u }]}
+  onQueryChange={(text) => (query = text)}
+>
+  <TriggerMenuInput>
+    {#snippet render({ props })}
+      <textarea
+        {...props}
+        bind:value
+        {placeholder}
+        aria-label="Memo"
+        class={["md-editor", className]}
+        onkeydowncapture={(event) => {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+            event.preventDefault();
+            onsubmit();
+          }
+        }}
+      ></textarea>
+    {/snippet}
+  </TriggerMenuInput>
+  <TriggerMenuContent>
+    <TriggerMenuList>
+      {#each matches as tag (tag)}
+        <TriggerMenuItem value={tag}>{tag}</TriggerMenuItem>
+      {/each}
+    </TriggerMenuList>
+  </TriggerMenuContent>
+</TriggerMenu>

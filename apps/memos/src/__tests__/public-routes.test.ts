@@ -3,13 +3,14 @@ import { z } from "zod";
 import type { Owner } from "#lib/server/account.ts";
 import {
   cache,
+  respond,
   entry,
   fakeFetch,
   OWNER,
   request,
-  requestEvent,
   resetCloudflare,
   vesper,
+  visit,
   web,
 } from "./fixtures/cloudflare";
 
@@ -24,20 +25,21 @@ vi.mock("@resvg/resvg-wasm", () => ({
   },
 }));
 
-import openapi from "../../static/api/openapi.json";
-import { GET as memosRoute } from "../routes/api/memos/+server";
-import { GET as ogRoute } from "../routes/api/memos/[id]/og/+server";
-import { POST as importRoute } from "../routes/api/memos/import/x/+server";
-import { GET as llmsRoute } from "../routes/llms.txt/+server";
-import { GET as rssRoute } from "../routes/rss.xml/+server";
-import { GET as sitemapRoute } from "../routes/sitemap.xml/+server";
-import { GET as markdownRoute } from "../routes/memo/[id].md/+server";
-import { handle } from "../hooks.server";
-import { GET as robotsRoute } from "../routes/robots.txt/+server";
-import { GET as catalogRoute } from "../routes/.well-known/api-catalog/+server";
-import { GET as aiCatalogRoute } from "../routes/.well-known/ai-catalog.json/+server";
-import { GET as serverCardRoute } from "../routes/api/mcp/server-card/+server";
-import { GET as resourceRoute } from "../routes/.well-known/oauth-protected-resource/+server";
+import openapi from "../../public/api/openapi.json";
+import { GET as memosRoute } from "../../routes/api/memos/index";
+import { GET as ogRoute } from "../../routes/api/memos/[id]/og";
+import { POST as importRoute } from "../../routes/api/memos/import/x";
+import { GET as llmsRoute } from "../../routes/llms.txt";
+import { GET as rssRoute } from "../../routes/rss.xml";
+import { GET as sitemapRoute } from "../../routes/sitemap.xml";
+import { GET as markdownRoute } from "../../routes/memo/[id].md";
+import csrf from "../../middleware/01.csrf";
+import markdown from "../../middleware/02.markdown";
+import { GET as robotsRoute } from "../../routes/robots.txt";
+import { GET as catalogRoute } from "../../routes/.well-known/api-catalog";
+import { GET as aiCatalogRoute } from "../../routes/.well-known/ai-catalog.json";
+import { GET as serverCardRoute } from "../../routes/api/mcp/server-card";
+import { GET as resourceRoute } from "../../routes/.well-known/oauth-protected-resource";
 
 const ID = (n: number) => entry(n).id;
 const FONT_CSS = "https://fonts.googleapis.com/css2";
@@ -59,10 +61,10 @@ beforeEach(() => {
 
 describe("Open Graph images", () => {
   const og = (id: string, query = "") =>
-    ogRoute(requestEvent("/api/memos/[id]/og", { id }, request(`/api/memos/${id}/og${query}`)));
+    respond(ogRoute, "/api/memos/[id]/og", request(`/api/memos/${id}/og${query}`));
 
   it("renders public memos and hides private ones", async () => {
-    await expect(og(ID(2))).rejects.toMatchObject({ status: 404 });
+    expect((await og(ID(2))).status).toBe(404);
     const svg = await og(ID(1), "?format=svg");
     expect(svg.headers.get("content-type")).toBe("image/svg+xml");
     await expect(svg.text()).resolves.toContain("Hello &amp; world 🌿");
@@ -84,13 +86,11 @@ describe("Open Graph images", () => {
 
 describe("X import", () => {
   const post = (body: object, user: Owner | null = OWNER) =>
-    importRoute(
-      requestEvent(
-        "/api/memos/import/x",
-        {},
-        request("/api/memos/import/x", { method: "POST", body: JSON.stringify(body) }),
-        user,
-      ),
+    respond(
+      importRoute,
+      "/api/memos/import/x",
+      request("/api/memos/import/x", { method: "POST", body: JSON.stringify(body) }),
+      user,
     );
   const tweet = {
     text: "Sunset",
@@ -145,60 +145,61 @@ describe("X import", () => {
 
 describe("discovery documents", () => {
   it("lists only public memos for feeds and crawlers", async () => {
-    const llms = await (
-      await llmsRoute(requestEvent("/llms.txt", {}, request("/llms.txt")))
-    ).text();
+    const llms = await (await respond(llmsRoute, "/llms.txt", request("/llms.txt"))).text();
     expect(llms).toContain(`(https://memos.example.com/memo/${ID(1)})`);
     expect(llms).not.toContain(ID(2));
-    const rss = await (await rssRoute(requestEvent("/rss.xml", {}, request("/rss.xml")))).text();
+    const rss = await (await respond(rssRoute, "/rss.xml", request("/rss.xml"))).text();
     expect(rss).toContain("<category>life</category>");
-    const sitemap = await sitemapRoute(requestEvent("/sitemap.xml", {}, request("/sitemap.xml")));
+    const sitemap = await respond(sitemapRoute, "/sitemap.xml", request("/sitemap.xml"));
     expect(sitemap.headers.get("content-type")).toBe("application/xml; charset=utf-8");
     await expect(sitemap.text()).resolves.not.toContain(ID(2));
-    const robots = await robotsRoute(requestEvent("/robots.txt", {}, request("/robots.txt")));
+    const robots = await respond(robotsRoute, "/robots.txt", request("/robots.txt"));
     await expect(robots.text()).resolves.toContain(
       "Sitemap: https://memos.example.com/sitemap.xml",
     );
   });
 
   it("memo Markdown sources", async () => {
-    const source = (n: number) =>
-      markdownRoute(requestEvent("/memo/[id].md", { id: ID(n) }, request(`/memo/${ID(n)}.md`)));
+    const source = (n: number) => respond(markdownRoute, "/memo/[id]", request(`/memo/${ID(n)}`));
     const memo = await source(1);
     expect(memo.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
     await expect(memo.text()).resolves.toContain("**Hello** & <world> 🌿");
-    await expect(source(2)).rejects.toMatchObject({ status: 404 });
+    expect((await source(2)).status).toBe(404);
   });
 
   it("page Markdown negotiation", async () => {
-    const negotiate = async (route: "/" | "/memo/[id]", path: string, accept = "text/markdown") => {
-      const incoming = request(path, { headers: { accept } });
-      const event = {
-        ...requestEvent(route, route === "/" ? {} : { id: ID(1) }, incoming),
-        fetch: async (target: RequestInfo | URL) => new Response(String(target)),
-      };
-      return handle({ event, resolve: async () => new Response("page") });
-    };
-    const home = await negotiate("/", "/");
+    const negotiate = (path: string, accept = "text/markdown") =>
+      visit(markdown, request(path, { headers: { accept } }));
+    const home = await negotiate("/");
     expect(home.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
     expect(home.headers.get("vary")).toBe("Accept");
-    await expect(home.text()).resolves.toBe("/llms.txt");
-    const html = await negotiate("/", "/", "text/html");
+    await expect(home.text()).resolves.toContain("# My Memos");
+    const html = await negotiate("/", "text/html");
     expect(html.headers.get("vary")).toBe("Accept");
-    await expect(html.text()).resolves.toBe("page");
-    await expect((await negotiate("/", "/?tags=life")).text()).resolves.toBe("page");
-    await expect((await negotiate("/memo/[id]", `/memo/${ID(1)}`)).text()).resolves.toBe(
-      `/memo/${ID(1)}.md`,
+    await expect(html.json()).resolves.toMatchObject({ page: "/" });
+    await expect((await negotiate("/?tags=life")).json()).resolves.toMatchObject({ page: "/" });
+    await expect((await negotiate(`/memo/${ID(1)}`)).text()).resolves.toContain(
+      "**Hello** & <world> 🌿",
     );
+    expect((await negotiate(`/memo/${ID(2)}`)).status).toBe(404);
+  });
+
+  it("forms from other sites refused, API clients accepted", async () => {
+    const send = async (headers: Record<string, string>) =>
+      (await visit(csrf, request("/api/memos", { method: "POST", headers }))).status;
+    const form = { "content-type": "application/x-www-form-urlencoded" };
+    await expect(send({ ...form, origin: "https://evil.example" })).resolves.toBe(403);
+    await expect(send({ ...form, origin: "https://memos.example.com" })).resolves.toBe(200);
+    await expect(send({ authorization: "Bearer token" })).resolves.toBe(200);
   });
 
   it("OpenAPI routes", () => {
     const internal = ["/chat", "/mcp", "/mcp/server-card", "/memos/import/x"];
-    const routes = Object.keys(import.meta.glob("../routes/api/**/+server.ts"))
+    const routes = Object.keys(import.meta.glob("../../routes/api/**/*.ts"))
       .map((file) =>
         file
-          .replace("../routes/api", "")
-          .replace("/+server.ts", "")
+          .replace("../../routes/api", "")
+          .replace(/(\/index)?\.ts$/, "")
           .replace(/\[(\w+)\]/g, "{$1}"),
       )
       .filter((path) => !internal.includes(path));
@@ -206,7 +207,7 @@ describe("discovery documents", () => {
   });
 
   it("OpenAPI memo fields", async () => {
-    const response = await memosRoute(requestEvent("/api/memos", {}, request("/api/memos")));
+    const response = await respond(memosRoute, "/api/memos", request("/api/memos"));
     const { memos } = z
       .object({ memos: z.array(z.record(z.string(), z.json())) })
       .parse(await response.json());
@@ -217,13 +218,15 @@ describe("discovery documents", () => {
 
   it("MCP server card", async () => {
     const path = "/.well-known/ai-catalog.json";
-    const catalog = await aiCatalogRoute(requestEvent(path, {}, request(path)));
+    const catalog = await respond(aiCatalogRoute, path, request(path));
     expect(catalog.headers.get("content-type")).toBe("application/ai-catalog+json");
     await expect(catalog.json()).resolves.toMatchObject({
       entries: [{ url: "https://memos.example.com/api/mcp/server-card" }],
     });
-    const card = await serverCardRoute(
-      requestEvent("/api/mcp/server-card", {}, request("/api/mcp/server-card")),
+    const card = await respond(
+      serverCardRoute,
+      "/api/mcp/server-card",
+      request("/api/mcp/server-card"),
     );
     expect(card.headers.get("content-type")).toBe("application/mcp-server-card+json");
     await expect(card.json()).resolves.toMatchObject({
@@ -232,18 +235,18 @@ describe("discovery documents", () => {
   });
 
   it("publishes the API catalog and protected resource metadata", async () => {
-    const catalog = await catalogRoute(
-      requestEvent("/.well-known/api-catalog", {}, request("/.well-known/api-catalog")),
+    const catalog = await respond(
+      catalogRoute,
+      "/.well-known/api-catalog",
+      request("/.well-known/api-catalog"),
     );
     await expect(catalog.json()).resolves.toMatchObject({
       linkset: [{ anchor: "https://memos.example.com/api" }],
     });
-    const resource = await resourceRoute(
-      requestEvent(
-        "/.well-known/oauth-protected-resource",
-        {},
-        request("/.well-known/oauth-protected-resource"),
-      ),
+    const resource = await respond(
+      resourceRoute,
+      "/.well-known/oauth-protected-resource",
+      request("/.well-known/oauth-protected-resource"),
     );
     await expect(resource.json()).resolves.toMatchObject({
       authorization_servers: ["https://auth.yiming1234.cn/api/auth"],

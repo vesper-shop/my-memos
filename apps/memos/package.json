@@ -8,26 +8,29 @@
     "#lib/*": "./src/lib/*"
   },
   "scripts": {
-    "prepare": "void prepare && svelte-kit sync",
+    "prepare": "void prepare",
     "dev": "vp dev",
     "build": "vp build",
     "test": "vp test",
     "coverage": "vp test --run --coverage",
-    "typecheck": "svelte-check --tsconfig ./tsconfig.check.json",
-    "e2e": "playwright test"
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "e2e": "vp build && playwright test"
   },
   "dependencies": {
     "@lucide/svelte": "1.96.0",
     "@modelcontextprotocol/server": "2.6.0",
+    "@my-design/ui": "0.1.0",
     "@my-memos/ai-core": "workspace:*",
-    "@my-memos/ui": "workspace:*",
     "@opentelemetry/api": "1.10.0",
     "@resvg/resvg-wasm": "2.6.2",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/svelte": "0.1.0-beta.26",
     "date-fns": "4.4.0",
     "defuddle": "0.19.13",
     "dompurify": "3.5.2",
     "entities": "9.0.0",
     "hast-util-to-html": "9.0.7",
+    "hono": "5.0.6",
     "jose": "6.3.1",
     "mdast-util-from-markdown": "2.1.0",
     "mdast-util-gfm-footnote": "2.1.0",
@@ -45,11 +48,10 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
-    "@sveltejs/adapter-cloudflare": "8.0.4",
-    "@sveltejs/kit": "3.7.0",
     "@types/hast": "3.0.5",
     "@types/mdast": "4.0.4",
     "@types/turndown": "5.0.6",
+    "@void/svelte": "1.21.1",
     "void": "1.21.1"
   }
 }

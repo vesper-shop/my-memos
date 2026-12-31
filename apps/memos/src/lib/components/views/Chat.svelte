@@ -1,24 +1,23 @@
 <script lang="ts">
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
-  import {
-    ChatThread,
-    ChatMessage,
-    ChatInput,
-    ChatToolbar,
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-  } from "@my-memos/ui";
+  import ArrowUp from "@lucide/svelte/icons/arrow-up";
+  import { Button } from "@ui-sdk/svelte/button";
+  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/svelte/collapsible";
+  import { Textarea } from "@ui-sdk/svelte/textarea";
+  import CopyButton from "#lib/components/chat/CopyButton.svelte";
+  import ThinkingIndicator from "#lib/components/chat/ThinkingIndicator.svelte";
+  import UserAvatar from "#lib/components/UserAvatar.svelte";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
   import MemoSearchResults from "#lib/components/chat/MemoSearchResults.svelte";
   import { VisualCard } from "#lib/components/visual/index.ts";
   import Masthead from "#lib/components/layout/Masthead.svelte";
   import { Chat } from "#lib/chat/chat.svelte.ts";
+  import type { Owner } from "#lib/server/account.ts";
 
   const VISUAL_TOOLS = new Set(["render_chart", "render_svg", "render_mermaid", "render_widget"]);
 
   interface Props {
-    user: { image?: string | null; name: string } | null;
+    user: Owner;
   }
 
   let { user }: Props = $props();
@@ -26,8 +25,13 @@
   const chat = new Chat();
   const isStreaming = $derived(chat.status === "submitted" || chat.status === "streaming");
 
-  async function handleSend(text: string) {
-    if (isStreaming) return;
+  let draft = $state("");
+  const canSend = $derived(Boolean(draft.trim()) && !isStreaming);
+
+  async function send() {
+    if (!canSend) return;
+    const text = draft.trim();
+    draft = "";
     await chat.sendMessage(text);
   }
 </script>
@@ -40,11 +44,8 @@
   <!-- Chat body: heading pinned top, input pinned bottom, middle area swaps -->
   <div class="flex-1 flex flex-col max-w-180 mx-auto w-full px-4 sm:px-8">
     <div class="mb-6 pt-0 shrink-0">
-      <div class="relative inline-block">
-        <h1 class="font-serif font-semibold text-7 text-foreground leading-none">chat</h1>
-        <span class="absolute left-0 -bottom-1.5 h-0.5 w-8 rounded-sm bg-accent"></span>
-      </div>
-      <p class="text-sm text-muted-foreground mt-4">Ask your memos.</p>
+      <h1 class="text-lg leading-none">chat</h1>
+      <p class="text-sm text-muted-foreground mt-3">Ask your memos.</p>
     </div>
 
     <!-- Content + input: flex-1 so input always sticks to bottom -->
@@ -54,7 +55,7 @@
           <p class="font-serif italic text-lg text-muted-foreground">喵？今天过的怎么样</p>
         </div>
       {:else}
-        <ChatThread class="flex-1 min-h-0 overflow-y-auto pt-4">
+        <div class="flex-1 flex flex-col gap-4 py-4" role="log">
           {#each chat.messages as msg (msg.id)}
             {#if msg.role === "assistant"}
               {const msgText = $derived(
@@ -65,103 +66,97 @@
                   .join("\n")
                   .trim(),
               )}
-              <ChatMessage
-                role="assistant"
-                avatarSrc="/favicon.png"
-                typing={
-                  isStreaming &&
-                  msg === chat.messages[chat.messages.length - 1] &&
-                  !msg.steps.at(-1)?.parts.length
-                }
-              >
-                {#if msg.steps.length}
-                  <div class="flex flex-col gap-2">
-                    {#each msg.steps as step, stepIndex (stepIndex)}
-                      {#each step.parts as part, partIndex (partIndex)}
-                        {#if part.type === "tool"}
-                          {#if
-                            part.toolName === "search_memos" && part.state === "output-available"
-                          }
-                            <MemoSearchResults output={part.output} />
-                          {:else if
-                            VISUAL_TOOLS.has(part.toolName) && part.state !== "output-error"
-                          }
-                            <VisualCard {part} streaming={part.state !== "output-available"} />
-                          {:else}
-                            <Collapsible>
-                              <CollapsibleTrigger
-                                class="tool-trigger w-fit max-w-full rounded px-0.5 py-px font-mono text-xs leading-5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                                aria-label={`Toggle ${part.toolName} tool details`}
-                              >
-                                <ChevronRight
-                                  size={14}
-                                  class="tool-chevron shrink-0 transition-transform duration-150"
-                                />
-                                <code class="text-foreground">{part.toolName}</code>
-                                <span class="min-w-0 truncate">
-                                  {part.state.replaceAll("-", " ")}
-                                </span>
-                              </CollapsibleTrigger>
+              <div class="flex items-start gap-2.5">
+                <UserAvatar src="/favicon.png" name="AI" size="sm" />
+                <div class="flex-1 min-w-0 pt-0.5">
+                  {#if msg.steps.length}
+                    <div class="flex flex-col gap-2">
+                      {#each msg.steps as step, stepIndex (stepIndex)}
+                        {#each step.parts as part, partIndex (partIndex)}
+                          {#if part.type === "tool"}
+                            {#if
+                              part.toolName === "search_memos" && part.state === "output-available"
+                            }
+                              <MemoSearchResults output={part.output} />
+                            {:else if
+                              VISUAL_TOOLS.has(part.toolName) && part.state !== "output-error"
+                            }
+                              <VisualCard {part} streaming={part.state !== "output-available"} />
+                            {:else}
+                              <Collapsible>
+                                <CollapsibleTrigger
+                                  class="w-fit font-mono text-xs text-muted-foreground"
+                                  aria-label={`Toggle ${part.toolName} tool details`}
+                                >
+                                  <ChevronRight size={14} />
+                                  <code class="text-foreground">{part.toolName}</code>
+                                  <span class="min-w-0 truncate">
+                                    {part.state.replaceAll("-", " ")}
+                                  </span>
+                                </CollapsibleTrigger>
 
-                              <CollapsibleContent class="ml-5 mt-1 border-l border-border pl-3">
-                                <div class="flex flex-col gap-2 pb-1">
-                                  {#if
-                                    part.input &&
-                                    typeof part.input === "object" &&
-                                    !Array.isArray(part.input) &&
-                                    Object.keys(part.input).length
-                                  }
-                                    <div class="tool-detail">
-                                      <span>arguments</span>
-                                      <pre>{JSON.stringify(part.input, null, 2)}</pre>
-                                    </div>
-                                  {/if}
-                                  {#if part.state === "output-available"}
-                                    <div class="tool-detail">
-                                      <span>result</span>
-                                      <pre>{
-                                        typeof part.output === "string"
-                                          ? part.output
-                                          : JSON.stringify(part.output, null, 2)
-                                      }</pre>
-                                    </div>
-                                  {:else if part.state === "output-error"}
-                                    <div class="tool-detail">
-                                      <span>error</span>
-                                      <pre>{part.errorText}</pre>
-                                    </div>
-                                  {/if}
-                                </div>
-                              </CollapsibleContent>
-                            </Collapsible>
+                                <CollapsiblePanel>
+                                  <div class="flex flex-col gap-2 pb-1">
+                                    {#if Object.keys(part.input).length}
+                                      <div class="tool-detail">
+                                        <span>arguments</span>
+                                        <pre>{JSON.stringify(part.input, null, 2)}</pre>
+                                      </div>
+                                    {/if}
+                                    {#if part.state === "output-available"}
+                                      <div class="tool-detail">
+                                        <span>result</span>
+                                        <pre>{
+                                          typeof part.output === "string"
+                                            ? part.output
+                                            : JSON.stringify(part.output, null, 2)
+                                        }</pre>
+                                      </div>
+                                    {:else if part.state === "output-error"}
+                                      <div class="tool-detail">
+                                        <span>error</span>
+                                        <pre>{part.errorText}</pre>
+                                      </div>
+                                    {/if}
+                                  </div>
+                                </CollapsiblePanel>
+                              </Collapsible>
+                            {/if}
+                          {:else if part.text.trim()}
+                            <MarkdownContent content={part.text} class="bubble-md" />
                           {/if}
-                        {:else if part.text.trim()}
-                          <MarkdownContent content={part.text} class="bubble-md" />
-                        {/if}
+                        {/each}
                       {/each}
-                    {/each}
-                  </div>
-                {/if}
-              </ChatMessage>
-              {#if msgText && !isStreaming}
-                <div class="toolbar-row">
-                  <ChatToolbar content={msgText} />
-                </div>
-              {/if}
-            {:else}
-              <ChatMessage role="user" avatarSrc={user?.image} avatarFallback={user?.name}>
-                {#each msg.parts as part, index (index)}
-                  {#if part.type === "text"}
-                    <span class="whitespace-pre-wrap">{part.text}</span>
+                    </div>
                   {/if}
-                {/each}
-              </ChatMessage>
+                  {#if msgText && !isStreaming}
+                    <CopyButton text={msgText} />
+                  {/if}
+                  {#if
+                    isStreaming && msg === chat.messages.at(-1) && !msg.steps.at(-1)?.parts.length
+                  }
+                    <ThinkingIndicator />
+                  {/if}
+                </div>
+              </div>
+            {:else}
+              <div class="flex flex-row-reverse items-start gap-2.5">
+                <UserAvatar src={user.image} name={user.name} size="sm" />
+                <div data-slot="message" data-align="end">
+                  <div data-slot="message-content">
+                    {#each msg.parts as part, index (index)}{part.text}{/each}
+                  </div>
+                </div>
+              </div>
             {/if}
           {/each}
-          {#if isStreaming && chat.messages[chat.messages.length - 1]?.role !== "assistant"}
-            <ChatMessage role="assistant" avatarSrc="/favicon.png" typing />
+          {#if isStreaming && chat.messages.at(-1)?.role !== "assistant"}
+            <div class="flex items-center gap-2.5">
+              <UserAvatar src="/favicon.png" name="AI" size="sm" />
+              <ThinkingIndicator />
+            </div>
           {/if}
-        </ChatThread>
+        </div>
       {/if}
 
       {#if chat.error}
@@ -172,7 +167,31 @@
       <div
         class="shrink-0 sticky bottom-0 pt-3 pb-6 mt-4 bg-linear-to-b from-transparent to-background"
       >
-        <ChatInput onsend={handleSend} disabled={isStreaming} />
+        <form
+          data-slot="message-input"
+          onsubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <Textarea
+            bind:value={draft}
+            autoResize
+            submitShortcut="enter"
+            rows={1}
+            placeholder="Message…"
+            aria-label="Message…"
+          />
+          <Button
+            type="submit"
+            data-variant="default"
+            data-size="icon"
+            aria-label="Send"
+            disabled={!canSend}
+          >
+            <ArrowUp size={16} />
+          </Button>
+        </form>
       </div>
     </div>
   </div>
@@ -207,14 +226,5 @@
     color: var(--color-foreground);
     white-space: pre-wrap;
     word-break: break-word;
-  }
-
-  :global(.tool-trigger[data-state="open"] .tool-chevron) {
-    transform: rotate(90deg);
-  }
-
-  .toolbar-row {
-    display: flex;
-    padding: 0 16px 6px 52px;
   }
 </style>

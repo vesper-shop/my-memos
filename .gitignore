@@ -7,7 +7,7 @@ dist/
 coverage/
 .results/
 .turbo/
-.svelte-kit/
+.cloudflare/
 .svelte-check/
 .vite/
 

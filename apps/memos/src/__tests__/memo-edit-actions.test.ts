@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { Memo } from "#lib/types.ts";
 
-const { apiUpdateMemo, invalidateAll } = vi.hoisted(() => ({
+const { apiUpdateMemo, refresh } = vi.hoisted(() => ({
   apiUpdateMemo: vi.fn(),
-  invalidateAll: vi.fn(),
+  refresh: vi.fn(),
 }));
 
-vi.mock("$app/navigation", () => ({ invalidateAll }));
-vi.mock("#lib/services/memos.ts", async (importOriginal) => {
-  const original = await importOriginal<typeof import("#lib/services/memos.ts")>();
-  return { ...original, apiUpdateMemo };
-});
-vi.mock("#lib/state/toast.svelte.ts", () => ({ showToast: vi.fn() }));
+vi.mock("@void/svelte", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("#lib/services/memos.ts", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  apiUpdateMemo,
+}));
+vi.mock("@ui-sdk/svelte/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { createEditActions } from "#lib/state/memo-actions.svelte.ts";
 
@@ -54,7 +54,7 @@ describe("memo edit actions", () => {
       content: "Changed",
       visibility: "private",
     });
-    expect(invalidateAll).toHaveBeenCalledOnce();
+    expect(refresh).toHaveBeenCalledOnce();
     expect(edit.editingId).toBe("second");
     expect(edit.editContent).toBe("Second");
   });

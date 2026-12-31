@@ -7,15 +7,15 @@ import { DomainError, normalizeDomainError } from "#lib/server/mcp/errors.ts";
 import { createMemosMcpHandler } from "#lib/server/mcp/server.ts";
 import type { McpPrincipal } from "#lib/server/mcp/types.ts";
 import { readLimitedText } from "#lib/server/mcp/utils.ts";
-import { POST as mcpRoute } from "../routes/api/mcp/+server";
+import { GET as mcpStream, POST as mcpRoute } from "../../routes/api/mcp/index";
 import {
   accessToken,
+  respond,
   entry,
   fakeFetch,
   files,
   OWNER_ID,
   request,
-  requestEvent,
   resetCloudflare,
   vesper,
   web,
@@ -287,9 +287,7 @@ describe("tool errors", () => {
 
 describe("external MCP endpoint", () => {
   const post = (headers: Record<string, string>) =>
-    mcpRoute(
-      requestEvent("/api/mcp", {}, request("/api/mcp", { method: "POST", headers, body: "{}" })),
-    );
+    respond(mcpRoute, "/api/mcp", request("/api/mcp", { method: "POST", headers, body: "{}" }));
 
   it("requires an owner bearer token and refuses sessions", async () => {
     expect((await post({ "mcp-session-id": "s" })).status).toBe(400);
@@ -304,12 +302,17 @@ describe("external MCP endpoint", () => {
     );
   });
 
+  it("no event stream", async () => {
+    const response = await respond(mcpStream, "/api/mcp", request("/api/mcp"));
+    expect(response.status).toBe(405);
+    expect(response.headers.get("allow")).toBe("POST");
+  });
+
   it("serves only the external tools to the owner", async () => {
     const connection = await connectMcp({
       url: "https://memos.example.com/api/mcp",
       headers: { authorization: `Bearer ${await accessToken(OWNER_ID)}` },
-      fetch: async (input, init) =>
-        mcpRoute(requestEvent("/api/mcp", {}, new Request(input, init))),
+      fetch: async (input, init) => respond(mcpRoute, "/api/mcp", new Request(input, init)),
     });
     connections.push(connection);
     expect(connection.tools.map((tool) => tool.name)).not.toContain("update_memory");

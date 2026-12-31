@@ -19,6 +19,8 @@ export function isValidMemoDate(value: string): boolean {
   );
 }
 
+export const memoParams = z.object({ id: z.string() });
+
 export const memoSearchSchema = z
   .string()
   .trim()

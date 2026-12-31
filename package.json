@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "dev": "vp run --filter ./apps/memos dev",
-    "dev:storybook": "vp run --filter ./packages/ui dev",
     "build": "vp run --filter ./apps/memos build",
     "deploy": "pnpm --filter @my-memos/app exec void deploy --platform cloudflare",
     "test": "vp run -r test",

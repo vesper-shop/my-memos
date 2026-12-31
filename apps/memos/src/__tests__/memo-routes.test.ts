@@ -1,34 +1,34 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import type { CloudContext } from "void";
 import { z } from "zod";
 import type { Owner } from "#lib/server/account.ts";
+import { memoSchema as apiMemoSchema } from "#lib/services/memos.ts";
 import {
   accessToken,
   cache,
+  respond,
   entry,
   fakeFetch,
-  loadEvent,
   memoryCaches,
   OWNER,
   OWNER_ID,
   request,
-  requestEvent,
   resetCloudflare,
   vesper,
 } from "./fixtures/cloudflare";
-import { GET as listRoute, POST as createRoute } from "../routes/api/memos/+server";
+import { GET as listRoute, POST as createRoute } from "../../routes/api/memos/index";
 import {
   DELETE as deleteRoute,
   GET as readRoute,
   PATCH as patchRoute,
-} from "../routes/api/memos/[id]/+server";
-import { GET as tagsRoute } from "../routes/api/tags/+server";
-import { load as homeLoad } from "../routes/+page.server";
-import { load as archiveLoad } from "../routes/archive/+page.server";
-import { load as favoritesLoad } from "../routes/favorites/+page.server";
-import { load as chatLoad } from "../routes/chat/+page.server";
-import { load as layoutLoad } from "../routes/+layout.server";
-import { load as memoLoad } from "../routes/memo/[id]/+page.server";
+} from "../../routes/api/memos/[id]/index";
+import { GET as tagsRoute } from "../../routes/api/tags";
+import { loader as homeLoader } from "../../pages/index.server";
+import { loader as archiveLoader } from "../../pages/archive.server";
+import { loader as favoritesLoader } from "../../pages/favorites.server";
+import { loader as chatLoader } from "../../pages/chat.server";
+import { head as memoHead, loader as memoLoader } from "../../pages/memo/[id].server";
 
 const pageSchema = z.object({
   memos: z.array(z.object({ id: z.string(), content: z.string(), tags: z.array(z.string()) })),
@@ -36,6 +36,13 @@ const pageSchema = z.object({
 });
 const memoSchema = z.object({
   memo: z.object({ id: z.string(), content: z.string(), tags: z.array(z.string()) }),
+});
+
+const headSchema = z.object({
+  title: z.string(),
+  link: z.array(z.record(z.string(), z.string())),
+  meta: z.array(z.record(z.string(), z.string())),
+  script: z.array(z.object({ type: z.string(), innerHTML: z.string() })),
 });
 
 const ID = (n: number) => entry(n).id;
@@ -47,12 +54,16 @@ const json = (method: string, body: object) => ({
 const bearer = (token: string) => ({ headers: { authorization: `Bearer ${token}` } });
 
 const list = async (path: string, user: Owner | null = null, init: RequestInit = {}) =>
-  listRoute(requestEvent("/api/memos", {}, request(path, init), user));
+  respond(listRoute, "/api/memos", request(path, init), user);
 const page = async (path: string, user: Owner | null = null) =>
   pageSchema.parse(await (await list(path, user)).json());
 const ids = (memos: { id: string }[]) => memos.map((memo) => memo.id.slice(-1));
-const memoEvent = (id: string, init: RequestInit = {}, user: Owner | null = OWNER) =>
-  requestEvent("/api/memos/[id]", { id }, request(`/api/memos/${id}`, init), user);
+const one = <Result>(
+  handler: (c: CloudContext) => Result,
+  id: string,
+  init: RequestInit = {},
+  user: Owner | null = OWNER,
+) => respond(handler, "/api/memos/[id]", request(`/api/memos/${id}`, init), user);
 
 beforeEach(() => {
   resetCloudflare();
@@ -161,7 +172,7 @@ describe("memo list cache", () => {
 describe("memo writes", () => {
   it("creates memos with hashtags as tags", async () => {
     const create = (body: object, user: Owner | null = OWNER) =>
-      createRoute(requestEvent("/api/memos", {}, request("/api/memos", json("POST", body)), user));
+      respond(createRoute, "/api/memos", request("/api/memos", json("POST", body)), user);
     expect((await create({ content: "x" }, null)).status).toBe(401);
     await expect((await create({ content: " " })).json()).resolves.toEqual({
       error: "Memo content is required.",
@@ -183,17 +194,17 @@ describe("memo writes", () => {
   });
 
   it("reads, patches and deletes one memo", async () => {
-    expect((await readRoute(memoEvent(ID(3), {}, null))).status).toBe(401);
-    await expect((await readRoute(memoEvent(ID(3)))).json()).resolves.toMatchObject({
+    expect((await one(readRoute, ID(3), {}, null)).status).toBe(401);
+    await expect((await one(readRoute, ID(3))).json()).resolves.toMatchObject({
       memo: { content: "Bridge\n\n#life #code" },
     });
-    expect((await readRoute(memoEvent(ID(9)))).status).toBe(404);
+    expect((await one(readRoute, ID(9))).status).toBe(404);
 
     for (const key of ["a:png", "b:png", "c:png"]) {
       await cache.put(`memo-og:${ID(1)}:${key}`, "image");
     }
     const patch = (id: string, body: object, user: Owner | null = OWNER) =>
-      patchRoute(memoEvent(id, json("PATCH", body), user));
+      one(patchRoute, id, json("PATCH", body), user);
     expect((await patch(ID(1), {}, null)).status).toBe(401);
     const rejection = async (body: object) => (await patch(ID(1), body)).json();
     await expect(rejection({ content: "" })).resolves.toEqual({
@@ -213,16 +224,16 @@ describe("memo writes", () => {
     expect(memoSchema.parse(await pinned.json()).memo.tags).toEqual(["a"]);
     expect((await patch(ID(9), { pinned: true })).status).toBe(404);
 
-    expect((await deleteRoute(memoEvent(ID(1), { method: "DELETE" }, null))).status).toBe(401);
-    expect((await deleteRoute(memoEvent(ID(1), { method: "DELETE" }))).status).toBe(204);
-    expect((await deleteRoute(memoEvent(ID(1), { method: "DELETE" }))).status).toBe(404);
+    expect((await one(deleteRoute, ID(1), { method: "DELETE" }, null)).status).toBe(401);
+    expect((await one(deleteRoute, ID(1), { method: "DELETE" })).status).toBe(204);
+    expect((await one(deleteRoute, ID(1), { method: "DELETE" })).status).toBe(404);
   });
 
   it("one entry read back after a write", async () => {
     await page("/api/memos");
     vesper.requests = [];
-    await patchRoute(memoEvent(ID(1), json("PATCH", { archived: true })));
-    await deleteRoute(memoEvent(ID(2), { method: "DELETE" }));
+    await one(patchRoute, ID(1), json("PATCH", { archived: true }));
+    await one(deleteRoute, ID(2), { method: "DELETE" });
     expect(vesper.requests).toEqual([
       `PATCH /api/entries/${ID(1)}`,
       `GET /api/entries/${ID(1)}`,
@@ -234,15 +245,13 @@ describe("memo writes", () => {
 
   it("surfaces unexpected Vesper failures", async () => {
     vesper.tokens.delete("test-token");
-    await expect(patchRoute(memoEvent(ID(1), json("PATCH", { pinned: true })))).rejects.toThrow(
-      "401",
-    );
-    await expect(deleteRoute(memoEvent(ID(1), { method: "DELETE" }))).rejects.toThrow("401");
+    await expect(one(patchRoute, ID(1), json("PATCH", { pinned: true }))).rejects.toThrow("401");
+    await expect(one(deleteRoute, ID(1), { method: "DELETE" })).rejects.toThrow("401");
   });
 
   it("lists tag counts for the owner", async () => {
     const tags = (user: Owner | null) =>
-      tagsRoute(requestEvent("/api/tags", {}, request("/api/tags"), user));
+      respond(tagsRoute, "/api/tags", request("/api/tags"), user);
     expect((await tags(null)).status).toBe(401);
     await expect((await tags(OWNER)).json()).resolves.toEqual({
       tags: [
@@ -254,67 +263,77 @@ describe("memo writes", () => {
 });
 
 describe("pages", () => {
+  const home = (path: string, user: Owner | null = null) =>
+    respond(homeLoader, "/", request(path), user);
+
   it("renders the timeline with stats, tags and activity", async () => {
-    await expect(homeLoad(loadEvent("/", {}, request("/")))).resolves.toMatchObject({
+    await expect((await home("/")).json()).resolves.toMatchObject({
       memos: [{ id: ID(2) }, { id: ID(6) }, { id: ID(1) }],
       memoStats: { total: 3, today: 0 },
       tags: [{ name: "life", count: 1 }],
     });
     await expect(
-      homeLoad(loadEvent("/", {}, request("/?view=public&sort=updated&tags=Life"), OWNER)),
+      (await home("/?view=public&sort=updated&tags=Life", OWNER)).json(),
     ).resolves.toMatchObject({ memos: [{ id: ID(1) }], filters: { tags: ["life"] } });
-    await expect(
-      homeLoad(loadEvent("/", {}, request(`/?search=${"x".repeat(49)}`))),
-    ).rejects.toMatchObject({ status: 400 });
-    await expect(homeLoad(loadEvent("/", {}, request("/?date=2026-13-01")))).rejects.toMatchObject({
-      status: 400,
-    });
+    expect((await home(`/?search=${"x".repeat(49)}`)).status).toBe(400);
+    expect((await home("/?date=2026-13-01")).status).toBe(400);
   });
 
   it("keeps the archive, favorites and chat for the owner", async () => {
-    const archive = (path: string, user: Owner | null = OWNER) =>
-      archiveLoad(loadEvent("/archive", {}, request(path), user));
-    const favorites = (path: string, user: Owner | null = OWNER) =>
-      favoritesLoad(loadEvent("/favorites", {}, request(path), user));
-    const tooLong = `?search=${"x".repeat(49)}`;
-    for (const shelf of [archive, favorites]) {
-      await expect(shelf("/", null)).rejects.toMatchObject({ status: 302, location: "/" });
-      await expect(shelf(`/${tooLong}`)).rejects.toMatchObject({ status: 400 });
-      await expect(shelf("/?date=nope")).rejects.toMatchObject({ status: 400 });
+    const archive = (query: string, user: Owner | null = OWNER) =>
+      respond(archiveLoader, "/archive", request(`/archive${query}`), user);
+    const favorites = (query: string, user: Owner | null = OWNER) =>
+      respond(favoritesLoader, "/favorites", request(`/favorites${query}`), user);
+    const chat = (user: Owner | null) => respond(chatLoader, "/chat", request("/chat"), user);
+    const visitors = await Promise.all([archive("", null), favorites("", null), chat(null)]);
+    for (const response of visitors) {
+      expect(response.status).toBe(302);
+      expect(response.headers.get("location")).toBe("/");
     }
-    await expect(
-      archiveLoad(loadEvent("/archive", {}, request("/archive"), OWNER)),
-    ).resolves.toMatchObject({ memos: [{ id: ID(4) }] });
-    await expect(
-      favoritesLoad(loadEvent("/favorites", {}, request("/favorites"), OWNER)),
-    ).resolves.toMatchObject({ memos: [{ id: ID(6) }] });
-
-    await expect(chatLoad(loadEvent("/chat", {}, request("/chat")))).rejects.toMatchObject({
-      status: 302,
-    });
-    await expect(chatLoad(loadEvent("/chat", {}, request("/chat"), OWNER))).resolves.toEqual({
-      user: OWNER,
-    });
-    await expect(layoutLoad(loadEvent("/", {}, request("/"), OWNER))).resolves.toEqual({
-      user: OWNER,
-    });
+    for (const shelf of [archive, favorites]) {
+      expect((await shelf(`?search=${"x".repeat(49)}`)).status).toBe(400);
+      expect((await shelf("?date=nope")).status).toBe(400);
+    }
+    await expect((await archive("")).json()).resolves.toMatchObject({ memos: [{ id: ID(4) }] });
+    await expect((await favorites("")).json()).resolves.toMatchObject({ memos: [{ id: ID(6) }] });
+    await expect((await chat(OWNER)).json()).resolves.toEqual({ user: OWNER });
   });
 
   it("describes public memos for crawlers and hides private ones", async () => {
-    const memo = (id: string, user: Owner | null = null) =>
-      memoLoad(loadEvent("/memo/[id]", { id }, request(`/memo/${id}`), user));
-    await expect(memo(ID(9))).rejects.toMatchObject({ status: 404 });
-    await expect(memo(ID(3))).rejects.toMatchObject({ status: 404 });
-    await expect(memo(ID(3), OWNER)).resolves.toMatchObject({
-      meta: { robots: "noindex, nofollow" },
+    const load = (id: string, user: Owner | null = null) =>
+      respond(memoLoader, "/memo/[id]", request(`/memo/${id}`), user);
+    expect((await load(ID(9))).status).toBe(404);
+    expect((await load(ID(3))).status).toBe(404);
+
+    const describeMemo = async (id: string) => {
+      const props = z.object({ memo: apiMemoSchema }).parse(await (await load(id, OWNER)).json());
+      const response = await respond(
+        (c) => memoHead(c, props),
+        "/memo/[id]",
+        request(`/memo/${id}`),
+      );
+      return headSchema.parse(await response.json());
+    };
+    const hidden = await describeMemo(ID(3));
+    expect(hidden.meta).toContainEqual({ name: "robots", content: "noindex, nofollow" });
+    expect(hidden.link).toEqual([]);
+
+    vesper.entries[0].body = "Memo </script><b>1";
+    cache.values.clear();
+    const shown = await describeMemo(ID(1));
+    const canonical = `https://memos.example.com/memo/${ID(1)}`;
+    expect(shown.title).toMatch(/^Memo .* — My Memos$/);
+    expect(shown.link).toEqual([{ rel: "canonical", href: canonical }]);
+    expect(shown.meta).toContainEqual({
+      property: "og:image",
+      content: expect.stringContaining(`/api/memos/${ID(1)}/og?v=`),
     });
-    await expect(memo(ID(1))).resolves.toMatchObject({
-      meta: {
-        title: "Memo 1",
-        canonical: `https://memos.example.com/memo/${ID(1)}`,
-        ogImage: expect.stringContaining(`/api/memos/${ID(1)}/og?v=`),
-        jsonLd: { "@type": "SocialMediaPosting", keywords: ["life"] },
-      },
+    const [{ innerHTML }] = shown.script;
+    expect(innerHTML).not.toContain("<");
+    expect(JSON.parse(innerHTML)).toMatchObject({
+      "@type": "SocialMediaPosting",
+      keywords: ["life"],
+      articleBody: expect.stringContaining("</script>"),
     });
   });
 });

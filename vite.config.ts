@@ -14,14 +14,21 @@ export default defineConfig({
     },
   },
   lint: {
-    ignorePatterns: ["CLAUDE.md", "dist/**", "apps/memos/.svelte-kit/**", "**/.svelte-check/**"],
+    ignorePatterns: [
+      "CLAUDE.md",
+      "**/dist/**",
+      "**/.void/**",
+      "**/.cloudflare/**",
+      "**/.svelte-check/**",
+    ],
   },
   fmt: {
     indent: "tab",
     ignorePatterns: [
       "CLAUDE.md",
-      "dist/**",
-      "apps/memos/.svelte-kit/**",
+      "**/dist/**",
+      "**/.void/**",
+      "**/.cloudflare/**",
       "**/.svelte-check/**",
       "apps/memos/void.lock.json",
     ],

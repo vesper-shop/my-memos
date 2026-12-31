@@ -1,29 +1,11 @@
 <script lang="ts">
-  import { isSameDay, format } from "date-fns";
-  import { invalidateAll } from "$app/navigation";
-  import { page } from "$app/state";
+  import { format, isSameDay, isToday, isYesterday } from "date-fns";
+  import { useRouter, useShared } from "@void/svelte";
   import { untrack, onMount, tick } from "svelte";
-  import {
-    Alert,
-    AlertDescription,
-    Button,
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    HeatingRate,
-    Timeline,
-  } from "@my-memos/ui";
-  import { Command, CommandList, CommandItem } from "@my-memos/ui";
-  import type { TimelineGroup, CommandItemData } from "@my-memos/ui";
+  import { Button } from "@ui-sdk/svelte/button";
+  import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/svelte/collapsible";
   import {
     Globe,
-    Hash,
     Lock,
     Pencil,
     Trash2,
@@ -44,12 +26,13 @@
     createMemoChanges,
   } from "#lib/state/memo-actions.svelte.ts";
   import { apiCreateMemo, apiListMemos } from "#lib/services/memos.ts";
-  import { showToast } from "#lib/state/toast.svelte.ts";
+  import { toast } from "@ui-sdk/svelte/toast";
   import { updateQuery } from "#lib/utils/index.ts";
-  import { createTagAutocomplete } from "#lib/state/tag-autocomplete.svelte.ts";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
   import MarkdownEditor from "#lib/components/MarkdownEditor.svelte";
-
+  import ActivityCard from "#lib/components/ActivityCard.svelte";
+  import DeleteDialog from "#lib/components/DeleteDialog.svelte";
+  import Timeline from "#lib/components/Timeline.svelte";
   import Masthead from "#lib/components/layout/Masthead.svelte";
 
   interface Props {
@@ -65,7 +48,6 @@
     selectedDate: Date | undefined;
   }
 
-  const HEATING_WEEKS = 14;
   const QUOTES = [
     { text: "Beauty that accumulates through repetition, not through display.", author: "蘇芳色" },
     { text: "The surface of things is where meaning hides.", author: "物の哀れ" },
@@ -99,36 +81,13 @@
   let sentinelEl = $state<HTMLDivElement | null>(null);
   let loadRequestSeq = 0;
 
+  const router = useRouter();
+  const shared = useShared();
   const del = createDeleteActions();
   const edit = createEditActions();
   const changes = createMemoChanges();
 
   const tagNames = $derived(tags.map((t) => t.name));
-  const ac = createTagAutocomplete(() => tagNames);
-
-  let editorElement = $state<HTMLTextAreaElement | null>(null);
-  let tagMenuPosition = $state<string>("");
-
-  $effect(() => {
-    if (!ac.open || !editorElement) return;
-    const textarea = editorElement;
-
-    function update() {
-      const caretPosition = caretScreenPosition(textarea);
-      tagMenuPosition = `left:${caretPosition.x}px;top:${caretPosition.y}px`;
-    }
-
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    document.addEventListener("selectionchange", update);
-
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      document.removeEventListener("selectionchange", update);
-    };
-  });
 
   const visLabel = $derived(visibility === "public" ? "Public" : "Private");
   const activeSearch = $derived(search ?? initialSearch);
@@ -149,48 +108,6 @@
   const pinnedFiltered = $derived(filtered.filter((m) => m.pinned));
   const unpinnedFiltered = $derived(filtered.filter((m) => !m.pinned));
   const grouped = $derived(groupByDay(unpinnedFiltered));
-  const timelineContent: TimelineGroup<Memo>[] = $derived(
-    grouped.map(([day, items]) => {
-      const lbl = dayLabel(day);
-      return {
-        key: day,
-        heading: lbl.h,
-        subLabel: lbl.sub,
-        isToday: lbl.isToday,
-        items,
-      };
-    }),
-  );
-  const activityDays = $derived(
-    Map.groupBy(activity, (createdAt) => format(new Date(createdAt), "yyyy-MM-dd")),
-  );
-  const heatingDays = $derived.by(() => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const start = new Date(today);
-    start.setDate(today.getDate() - today.getDay() - (HEATING_WEEKS - 1) * 7);
-
-    return Array.from({ length: HEATING_WEEKS * 7 }, (_, i) => {
-      const d = new Date(start);
-      d.setDate(start.getDate() + i);
-      const key = format(d, "yyyy-MM-dd");
-      return {
-        key,
-        label: d.toLocaleDateString("en-US", {
-          weekday: "long",
-          month: "short",
-          day: "numeric",
-        }),
-        value: d <= today ? (activityDays.get(key)?.length ?? 0) : 0,
-      };
-    });
-  });
-
-  const heatingStats = $derived([
-    { label: "entries", value: activity.length },
-    { label: "tags in use", value: tags.length },
-    { label: "days written", value: activityDays.size },
-  ]);
   const quote = $derived(QUOTES[new Date().getDate() % QUOTES.length]);
 
   $effect(() => {
@@ -225,7 +142,7 @@
       })
       .catch(() => {
         if (requestSeq !== loadRequestSeq) return false;
-        showToast("error", "Failed to load more memos");
+        toast.error("Failed to load more memos");
         return false;
       })
       .finally(() => {
@@ -285,54 +202,25 @@
     return () => observer.disconnect();
   });
 
-  function caretScreenPosition(textarea: HTMLTextAreaElement): { x: number; y: number } {
-    const mirror = document.createElement("div");
-    const styles = getComputedStyle(textarea);
-    const rect = textarea.getBoundingClientRect();
-
-    mirror.style.cssText = `
-      position:fixed; top:-9999px; left:0; visibility:hidden;
-      width:${rect.width}px; min-height:${rect.height}px;
-      font:${styles.font}; line-height:${styles.lineHeight};
-      padding:${styles.padding}; border:${styles.border};
-      white-space:pre-wrap; word-wrap:break-word;
-      overflow-wrap:break-word; box-sizing:${styles.boxSizing};
-      letter-spacing:${styles.letterSpacing};
-    `;
-
-    mirror.textContent = textarea.value.slice(0, textarea.selectionEnd);
-
-    const marker = document.createElement("span");
-    marker.textContent = "|";
-    mirror.appendChild(marker);
-
-    document.body.appendChild(mirror);
-    const x = rect.left + marker.offsetLeft - textarea.scrollLeft;
-    const y = rect.top + marker.offsetTop - textarea.scrollTop + parseFloat(styles.lineHeight);
-    document.body.removeChild(mirror);
-
-    return { x, y };
-  }
-
   function groupByDay(items: Memo[]) {
-    return [
-      ...Map.groupBy(items, (m) => format(new Date(m.createdAt), "yyyy-MM-dd")).entries(),
-    ].sort((a, b) => b[0].localeCompare(a[0]));
+    return [...Map.groupBy(items, (memo) => format(new Date(memo.createdAt), "yyyy-MM-dd"))]
+      .sort(([a], [b]) => b.localeCompare(a))
+      .map(([date, dayMemos]) => {
+        const day = new Date(`${date}T00:00:00`);
+        return {
+          date,
+          heading: dayHeading(day),
+          subheading: format(day, "MMM d"),
+          isToday: isToday(day),
+          memos: dayMemos,
+        };
+      });
   }
 
-  function dayLabel(iso: string) {
-    const d = new Date(iso + "T00:00:00");
-    const today = new Date();
-    const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    const diff = Math.round((base.getTime() - d.getTime()) / 86400000);
-    const sub = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    if (diff === 0) return { h: "today", sub, isToday: true };
-    if (diff === 1) return { h: "yesterday", sub, isToday: false };
-    return {
-      h: d.toLocaleDateString("en-US", { weekday: "long" }).toLowerCase(),
-      sub,
-      isToday: false,
-    };
+  function dayHeading(day: Date) {
+    if (isToday(day)) return "today";
+    if (isYesterday(day)) return "yesterday";
+    return format(day, "EEEE").toLowerCase();
   }
 
   function timeOnly(iso: string) {
@@ -347,17 +235,17 @@
     const next = initialTags.includes(tag)
       ? initialTags.filter((t) => t !== tag)
       : [...initialTags, tag];
-    updateQuery({ tags: next });
+    updateQuery(router, { tags: next });
   }
 
   function syncSearch(value: string) {
     search = value;
-    updateQuery({ search: value.trim() || null });
+    updateQuery(router, { search: value.trim() || null });
   }
 
   function clearSearch() {
     search = "";
-    updateQuery({ search: null });
+    updateQuery(router, { search: null });
   }
 
   function saveMemo() {
@@ -365,15 +253,14 @@
     isSaving = true;
     error = "";
     apiCreateMemo(content, visibility)
-      .then(() => invalidateAll())
+      .then(() => router.refresh())
       .then(() => {
         content = "";
         composerOpen = false;
-        ac.close();
-        showToast("success", visibility === "public" ? "Memo published" : "Memo saved");
+        toast.success(visibility === "public" ? "Memo published" : "Memo saved");
       })
-      .catch((err: unknown) => {
-        error = err instanceof Error ? err.message : "Failed to save memo.";
+      .catch((reason: Error) => {
+        error = reason.message;
       })
       .finally(() => {
         isSaving = false;
@@ -396,7 +283,7 @@
         await new Promise((r) => requestAnimationFrame(() => r(null)));
         await tick();
       }
-      if (!cancelled) showToast("error", "Shared memo could not be found");
+      if (!cancelled) toast.error("Shared memo could not be found");
     })();
 
     return () => {
@@ -440,7 +327,7 @@
       <input
         placeholder="Search memos..."
         value={activeSearch}
-        oninput={(e) => syncSearch((e.target as HTMLInputElement).value)}
+        oninput={(e) => syncSearch(e.currentTarget.value)}
         class="w-full h-9 pl-9 pr-17 rounded border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent transition-colors"
       />
       {#if hasSearch}
@@ -456,7 +343,7 @@
       {/if}
       <button
         type="button"
-        onclick={() => updateQuery({ sort: sortByUpdated ? null : "updated" })}
+        onclick={() => updateQuery(router, { sort: sortByUpdated ? null : "updated" })}
         class="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded transition-colors {sortByUpdated
           ? 'bg-accent/10 text-accent hover:bg-accent/10'
           : 'text-muted-foreground hover:text-foreground hover:bg-muted'}"
@@ -472,27 +359,21 @@
     <main class="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div class="min-w-0">
         {#if composerOpen}
-          <div class="relative mb-4">
-            <div class="border border-border rounded-lg bg-background shadow-xs overflow-hidden">
+          <div class="mb-4">
+            <div class="border border-border rounded-lg overflow-hidden">
               <MarkdownEditor
                 bind:value={content}
-                bind:editorElement
-                ontextchange={(v) => ac.onValueChange(v)}
-                onblur={() => setTimeout(() => ac.close(), 150)}
-                onkeydown={(e) => {
-                  const next = ac.onKeydown(e);
-                  if (next !== null) content = next;
-                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveMemo();
-                }}
+                tags={tagNames}
+                onsubmit={saveMemo}
                 placeholder="A line for the notebook..."
                 class="min-h-15"
               />
               <div class="flex items-center gap-2 px-3 py-2.5 border-t border-border">
                 <Button
-                  variant="outline"
-                  size="sm"
+                  data-variant="outline"
+                  data-size="sm"
                   onclick={() => (visibility = visibility === "public" ? "private" : "public")}
-                  class="gap-1.5 font-normal text-muted-foreground"
+                  class="font-normal text-muted-foreground"
                 >
                   {#if visibility === "public"}<Globe size={11} />{:else}<Lock size={11} />{/if}
                   {visLabel}
@@ -502,8 +383,8 @@
                   Cmd+Enter
                 </span>
                 <Button
-                  variant="ghost"
-                  size="sm"
+                  data-variant="ghost"
+                  data-size="sm"
                   class="text-muted-foreground"
                   onclick={() => {
                     composerOpen = false;
@@ -512,31 +393,16 @@
                 >
                   <X size={12} />
                 </Button>
-                <Button size="sm" disabled={!content.trim() || isSaving} onclick={saveMemo}>
+                <Button
+                  data-variant="default"
+                  data-size="sm"
+                  disabled={!content.trim() || isSaving}
+                  onclick={saveMemo}
+                >
                   {isSaving ? "Saving..." : "Save"}
                 </Button>
               </div>
             </div>
-            {#if ac.open && ac.suggestions.length > 0}
-              <Command
-                bind:activeIndex={ac.activeIndex}
-                onselect={(item: CommandItemData) => {
-                  content = ac.select(item.key) ?? content;
-                }}
-              >
-                <CommandList
-                  class="fixed z-50 w-24 bg-background border border-border rounded-lg shadow-md"
-                  style={tagMenuPosition}
-                >
-                  {#each ac.suggestions as tag, i (tag)}
-                    <CommandItem item={{ key: tag, label: tag }} index={i}>
-                      <Hash class="h-4 w-4 shrink-0 text-muted-foreground" />
-                      <span class="truncate">{tag}</span>
-                    </CommandItem>
-                  {/each}
-                </CommandList>
-              </Command>
-            {/if}
           </div>
         {:else}
           <button
@@ -550,15 +416,12 @@
         {/if}
 
         {#if error}
-          <Alert variant="error" class="flex items-start gap-2 py-2.5 mb-4">
-            <AlertDescription class="flex-1">{error}</AlertDescription>
-            <button
-              onclick={() => (error = "")}
-              class="shrink-0 text-error/60 hover:text-error transition-colors"
-            >
+          <div data-slot="alert" data-tone="error" role="alert" class="mb-4 text-error">
+            <p class="flex-1">{error}</p>
+            <button type="button" onclick={() => (error = "")} aria-label="Dismiss">
               <X size={13} />
             </button>
-          </Alert>
+          </div>
         {/if}
 
         {#snippet renderMemo(memo: Memo)}
@@ -582,7 +445,13 @@
               {/if}
 
               {#if isEditing}
-                <MarkdownEditor bind:value={edit.editContent} class="-mx-1 -my-1" />
+                <MarkdownEditor
+                  bind:value={edit.editContent}
+                  tags={tagNames}
+                  onsubmit={() => edit.save(memo.id)}
+                  placeholder=""
+                  class="-mx-1 -my-1"
+                />
               {:else}
                 <MarkdownContent
                   content={memo.content}
@@ -611,17 +480,17 @@
                 <div class="flex items-center gap-1 min-w-max">
                   {#if isEditing}
                     <Button
-                      variant="ghost"
-                      size="sm"
-                      class="gap-1.5 font-normal text-muted-foreground"
+                      data-variant="ghost"
+                      data-size="sm"
+                      class="font-normal text-muted-foreground"
                       onclick={edit.cancel}
                     >
                       <X size={12} />Cancel
                     </Button>
                     <Button
-                      variant="outline"
-                      size="sm"
-                      class="gap-1.5 font-normal text-muted-foreground"
+                      data-variant="outline"
+                      data-size="sm"
+                      class="font-normal text-muted-foreground"
                       onclick={() =>
                         (edit.editVisibility =
                           edit.editVisibility === "public" ? "private" : "public")
@@ -635,21 +504,20 @@
                       {edit.editVisibility === "public" ? "Public" : "Private"}
                     </Button>
                     <Button
-                      size="sm"
-                      class="gap-1.5 font-normal ml-auto"
+                      data-variant="default"
+                      data-size="sm"
+                      class="font-normal ml-auto"
                       disabled={!edit.editContent.trim() || edit.isUpdating}
                       onclick={() => edit.save(memo.id)}
                     >
                       <Check size={12} />{edit.isUpdating ? "Saving..." : "Save"}
                     </Button>
                   {:else}
-                    {#if page.data.user}
+                    {#if shared.user}
                       <Button
-                        variant="ghost"
-                        size="sm"
-                        class="gap-1.5 font-normal {memo.pinned
-                          ? 'text-accent'
-                          : 'text-muted-foreground'} max-sm:px-2"
+                        data-variant="ghost"
+                        data-size="sm"
+                        class="font-normal {memo.pinned ? 'text-accent' : 'text-muted-foreground'}"
                         disabled={changes.isPending(memo.id, "pin")}
                         onclick={() => changes.togglePin(memo)}
                         aria-label={memo.pinned ? "Unpin memo" : "Pin memo"}
@@ -659,11 +527,11 @@
                         <span class="hidden sm:inline">{memo.pinned ? "Unpin" : "Pin"}</span>
                       </Button>
                       <Button
-                        variant="ghost"
-                        size="sm"
-                        class="gap-1.5 font-normal {memo.favorite
+                        data-variant="ghost"
+                        data-size="sm"
+                        class="font-normal {memo.favorite
                           ? 'text-accent'
-                          : 'text-muted-foreground'} max-sm:px-2"
+                          : 'text-muted-foreground'}"
                         disabled={changes.isPending(memo.id, "favorite")}
                         onclick={() => changes.toggleFavorite(memo)}
                         aria-label={memo.favorite ? "Unfavorite memo" : "Favorite memo"}
@@ -675,9 +543,9 @@
                         </span>
                       </Button>
                       <Button
-                        variant="ghost"
-                        size="sm"
-                        class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
+                        data-variant="ghost"
+                        data-size="sm"
+                        class="font-normal text-muted-foreground"
                         onclick={() => edit.start(memo)}
                         aria-label="Edit memo"
                         title="Edit memo"
@@ -685,9 +553,9 @@
                         <Pencil size={12} /><span class="hidden sm:inline">Edit</span>
                       </Button>
                       <Button
-                        variant="ghost"
-                        size="sm"
-                        class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
+                        data-variant="ghost"
+                        data-size="sm"
+                        class="font-normal text-muted-foreground"
                         disabled={changes.isPending(memo.id, "archive")}
                         onclick={() => changes.archive(memo.id)}
                         aria-label="Archive memo"
@@ -699,9 +567,9 @@
                       </Button>
                     {/if}
                     <Button
-                      variant="ghost"
-                      size="sm"
-                      class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
+                      data-variant="ghost"
+                      data-size="sm"
+                      class="font-normal text-muted-foreground"
                       title={
                         memo.visibility === "private" ? "Only accessible to you" : "Share memo"
                       }
@@ -711,10 +579,10 @@
                         navigator.clipboard
                           .writeText(url)
                           .then(() => {
-                            showToast("success", "Link copied to clipboard");
+                            toast.success("Link copied to clipboard");
                           })
                           .catch(() => {
-                            showToast("error", "Failed to copy link");
+                            toast.error("Failed to copy link");
                           });
                       }}
                     >
@@ -722,11 +590,11 @@
                         {memo.visibility === "public" ? "Share" : "Copy link"}
                       </span>
                     </Button>
-                    {#if page.data.user}
+                    {#if shared.user}
                       <Button
-                        variant="destructive"
-                        size="sm"
-                        class="gap-1.5 font-normal ml-auto max-sm:px-2"
+                        data-variant="destructive"
+                        data-size="sm"
+                        class="font-normal ml-auto"
                         onclick={() => del.request(memo.id)}
                         aria-label="Delete memo"
                         title="Delete memo"
@@ -749,14 +617,8 @@
           </div>
         {:else if pinnedFiltered.length > 0}
           <Collapsible bind:open={pinnedOpen} class="mb-4">
-            <CollapsibleTrigger
-              class="pinned-trigger w-fit max-w-full rounded px-0.5 py-px font-mono text-xs leading-5 text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <ChevronRight
-                size={14}
-                class="shrink-0 transition-transform"
-                style={`transform: ${pinnedOpen ? "rotate(90deg)" : "rotate(0deg)"}`}
-              />
+            <CollapsibleTrigger class="w-fit font-mono text-xs text-muted-foreground">
+              <ChevronRight size={14} />
               <code class="text-foreground">pinned</code>
               <span class="min-w-0 truncate">
                 {pinnedFiltered.length}
@@ -764,18 +626,18 @@
               </span>
             </CollapsibleTrigger>
 
-            <CollapsibleContent class="mt-2">
+            <CollapsiblePanel class="px-0">
               <div class="space-y-1 pb-1">
                 {#each pinnedFiltered as memo (memo.id)}
                   {@render renderMemo(memo)}
                 {/each}
               </div>
-            </CollapsibleContent>
+            </CollapsiblePanel>
           </Collapsible>
         {/if}
 
         {#if !showCardResults}
-          <Timeline groups={timelineContent}>
+          <Timeline days={grouped}>
             {#snippet children(memo: Memo)}
               {@render renderMemo(memo)}
             {/snippet}
@@ -814,12 +676,7 @@
           <span class="block text-xs text-muted-foreground mt-2">{quote.author}</span>
         </div>
 
-        <HeatingRate
-          title="last 14 weeks"
-          days={heatingDays}
-          stats={heatingStats}
-          showRate={false}
-        />
+        <ActivityCard {activity} tagCount={tags.length} />
 
         <!-- search -->
         <div class="border border-border rounded-lg bg-background p-4">
@@ -834,7 +691,7 @@
             <input
               placeholder="Search..."
               value={activeSearch}
-              oninput={(e) => syncSearch((e.target as HTMLInputElement).value)}
+              oninput={(e) => syncSearch(e.currentTarget.value)}
               class="w-full h-8 pl-7 pr-15 rounded border border-border bg-muted text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-accent focus:bg-background transition-colors"
             />
             {#if hasSearch}
@@ -850,7 +707,7 @@
             {/if}
             <button
               type="button"
-              onclick={() => updateQuery({ sort: sortByUpdated ? null : "updated" })}
+              onclick={() => updateQuery(router, { sort: sortByUpdated ? null : "updated" })}
               class="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded transition-colors {sortByUpdated
                 ? 'bg-accent/10 text-accent hover:bg-accent/10'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted'}"
@@ -867,19 +724,10 @@
   </div>
 </div>
 
-<Dialog bind:open={del.showDeleteDialog}>
-  <DialogContent>
-    <DialogHeader>
-      <DialogTitle>Delete this memo?</DialogTitle>
-      <DialogDescription>
-        This action cannot be undone. The memo will be permanently removed.
-      </DialogDescription>
-    </DialogHeader>
-    <DialogFooter>
-      <Button variant="outline" onclick={del.cancel} disabled={del.isDeleting}>Cancel</Button>
-      <Button variant="destructive" onclick={del.confirm} disabled={del.isDeleting}>
-        {del.isDeleting ? "Deleting…" : "Delete"}
-      </Button>
-    </DialogFooter>
-  </DialogContent>
-</Dialog>
+<DeleteDialog
+  title="Delete this memo?"
+  bind:open={del.showDeleteDialog}
+  deleting={del.isDeleting}
+  oncancel={del.cancel}
+  onconfirm={del.confirm}
+/>

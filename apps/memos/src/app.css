@@ -1,46 +1,24 @@
-@import "@my-memos/ui/styles";
+@import "tailwindcss";
+@import "@my-design/ui/styles/tailwind.css";
+@import "@my-design/ui/alert.css";
+@import "@my-design/ui/avatar.css";
+@import "@my-design/ui/button.css";
+@import "@my-design/ui/card.css";
+@import "@my-design/ui/collapsible.css";
+@import "@my-design/ui/dialog.css";
+@import "@my-design/ui/heatmap.css";
+@import "@my-design/ui/message.css";
+@import "@my-design/ui/popover.css";
+@import "@my-design/ui/textarea.css";
+@import "@my-design/ui/toast.css";
+@import "@my-design/ui/tooltip.css";
+@import "@my-design/ui/styles/themes/my-memos.css" layer(components);
 @import "./styles/prose.css";
 @import "./styles/editor.css";
 
-html,
-body,
-#svelte {
-  min-height: 100%;
-  background: var(--color-background);
-  color: var(--color-foreground);
-}
-
 html {
-  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-}
-
-html.dark {
-  color-scheme: dark;
-}
-
-body {
-  margin: 0;
-}
-
-@media (max-width: 39.999rem) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not(
-      [type="submit"]
-    ):not([type="reset"]),
-  textarea:not([disabled]),
-  select:not([disabled]) {
-    font-size: 1rem;
-  }
-}
-
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-*::-webkit-scrollbar {
-  display: none;
 }
 
 @media (hover: hover) and (pointer: fine) and (min-width: 40rem) {
@@ -67,10 +45,4 @@ body {
     opacity: 1;
     pointer-events: auto;
   }
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
 }

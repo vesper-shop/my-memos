@@ -1,8 +1,8 @@
-import { goto } from "$app/navigation";
+import type { VoidRouter } from "void/pages-client";
 
 type QueryValue = string | string[] | null;
 
-export function updateQuery(params: Record<string, QueryValue>): void {
+export function updateQuery(router: VoidRouter, params: Record<string, QueryValue>): void {
   const url = new URL(window.location.href);
   for (const [key, value] of Object.entries(params)) {
     if (value === null || (Array.isArray(value) && value.length === 0)) {
@@ -13,5 +13,5 @@ export function updateQuery(params: Record<string, QueryValue>): void {
       url.searchParams.set(key, value);
     }
   }
-  goto(`${url.pathname}?${url.searchParams.toString()}`, { reset: false });
+  void router.visit(url, { preserveScroll: true });
 }

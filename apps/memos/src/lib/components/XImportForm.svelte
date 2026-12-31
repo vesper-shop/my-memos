@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { invalidateAll } from "$app/navigation";
-  import { Button } from "@my-memos/ui";
+  import { useRouter } from "@void/svelte";
+  import { Button } from "@ui-sdk/svelte/button";
   import { Globe, Lock } from "@lucide/svelte";
   import { apiImportXPost } from "#lib/services/memos.ts";
-  import { showToast } from "#lib/state/toast.svelte.ts";
+  import { toast } from "@ui-sdk/svelte/toast";
   import type { MemoVisibility } from "#lib/types.ts";
+
+  const router = useRouter();
 
   let url = $state("");
   let visibility = $state<MemoVisibility>("private");
@@ -25,9 +27,9 @@
             return;
           }
 
-          await invalidateAll();
+          await router.refresh();
           url = "";
-          showToast("success", "X post imported to favorites");
+          toast.success("X post imported to favorites");
         },
         () => {
           error = "Could not reach the X import service.";
@@ -52,9 +54,9 @@
     />
     <Button
       type="button"
-      variant="ghost"
-      size="sm"
-      class="gap-1.5 font-normal text-muted-foreground max-sm:px-2"
+      data-variant="ghost"
+      data-size="sm"
+      class="font-normal text-muted-foreground"
       onclick={() => (visibility = visibility === "private" ? "public" : "private")}
       aria-label="Import visibility: {visibility}"
       title="Import as {visibility}"
@@ -62,7 +64,7 @@
       {#if visibility === "private"}<Lock size={12} />{:else}<Globe size={12} />{/if}
       <span class="hidden sm:inline">{visibility === "private" ? "Private" : "Public"}</span>
     </Button>
-    <Button type="submit" variant="outline" size="sm" disabled={!url.trim() || importing}>
+    <Button type="submit" data-variant="outline" data-size="sm" disabled={!url.trim() || importing}>
       {importing ? "Importing..." : "Import"}
     </Button>
   </div>

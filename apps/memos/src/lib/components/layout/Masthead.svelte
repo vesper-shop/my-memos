@@ -1,16 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
-  import { page } from "$app/state";
-  import {
-    applyTheme,
-    Avatar,
-    Button,
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-    Tooltip,
-  } from "@my-memos/ui";
+  import { onMount, type Component } from "svelte";
+  import { useRouter, useShared } from "@void/svelte";
+  import type { RoutePath } from "void/routes";
+  import { revealTheme } from "@my-design/ui/theme";
+  import { Button } from "@ui-sdk/svelte/button";
+  import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/svelte/popover";
   import {
     Home,
     Heart,
@@ -24,7 +18,9 @@
     UserRound,
   } from "@lucide/svelte";
   import { signIn, signOut } from "#lib/services/auth.ts";
-  import { showToast } from "#lib/state/toast.svelte.ts";
+  import { toast } from "@ui-sdk/svelte/toast";
+  import IconButton from "#lib/components/IconButton.svelte";
+  import UserAvatar from "#lib/components/UserAvatar.svelte";
   import { updateQuery } from "#lib/utils/index.ts";
   import type { MemoStats, TagCount } from "#lib/types.ts";
 
@@ -40,35 +36,34 @@
     { href: "/favorites", label: "Favorites", Icon: Heart, requiresAuth: true },
     { href: "/archive", label: "Archive", Icon: Archive, requiresAuth: true },
     { href: "/chat", label: "Chat", Icon: MessageSquare, requiresAuth: true },
-  ] as const;
+  ] satisfies { href: RoutePath; label: string; Icon: Component; requiresAuth: boolean }[];
 
   let { memoStats, tags = [], viewAsPublic = false }: Props = $props();
 
+  const router = useRouter();
+  const shared = useShared();
+
   let isDark = $state(false);
-  let themeBtnEl = $state<HTMLButtonElement | null>(null);
 
   onMount(() => {
-    const saved = localStorage.getItem(THEME_KEY);
-    isDark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(isDark);
+    isDark = document.documentElement.classList.contains("dark");
   });
 
-  $effect(() => {
+  function toggleTheme(event: MouseEvent) {
+    isDark = !isDark;
     localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-  });
-
-  function toggleTheme() {
-    const next = !isDark;
-    applyTheme(next, themeBtnEl);
-    isDark = next;
+    revealTheme(
+      () => document.documentElement.classList.toggle("dark", isDark),
+      event.target instanceof Element ? event.target.closest("button") : null,
+    );
   }
 
-  function handleNav(href: string, requiresAuth: boolean) {
-    if (requiresAuth && !page.data.user) {
-      showToast("error", "Please sign in", "You need to sign in to access this page");
+  function handleNav(href: RoutePath, requiresAuth: boolean) {
+    if (requiresAuth && !shared.user) {
+      toast.error("Please sign in", { description: "You need to sign in to access this page" });
       return;
     }
-    goto(href);
+    router.visit(href);
   }
 </script>
 
@@ -111,7 +106,7 @@
     <!-- nav -->
     <nav class="flex gap-1 lg:pr-3 lg:mr-1 lg:border-r lg:border-border">
       {#each NAV_ITEMS as { href, label, Icon, requiresAuth } (href)}
-        {const active = $derived(page.url.pathname === href)}
+        {const active = $derived(router.url.pathname === href)}
         <button
           type="button"
           onclick={() => handleNav(href, requiresAuth)}
@@ -129,85 +124,61 @@
 
     <!-- theme + avatar -->
     <div class="flex items-center gap-2 shrink-0">
-      {#if page.data.user}
-        <Tooltip content={viewAsPublic ? "View as private" : "View as public"} side="top">
-          <button
-            type="button"
-            onclick={() => updateQuery({ view: viewAsPublic ? null : "public" })}
-            class="flex items-center justify-center h-8 w-8 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-            aria-pressed={viewAsPublic}
-            aria-label={viewAsPublic ? "View as private" : "View as public"}
-          >
-            {#if viewAsPublic}<UserRound size={15} />{:else}<Globe size={15} />{/if}
-          </button>
-        </Tooltip>
-      {/if}
-
-      <!-- theme -->
-      <Tooltip content={isDark ? "Light mode" : "Dark mode"} side="top">
-        <button
-          type="button"
-          bind:this={themeBtnEl}
-          onclick={toggleTheme}
-          class="flex items-center justify-center h-8 w-8 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+      {#if shared.user}
+        <IconButton
+          label={viewAsPublic ? "View as private" : "View as public"}
+          onclick={() => updateQuery(router, { view: viewAsPublic ? null : "public" })}
         >
-          {#if isDark}<Sun size={15} />{:else}<Moon size={15} />{/if}
-        </button>
-      </Tooltip>
-
-      <!-- avatar / auth -->
-      <Popover>
-        {#if page.data.user}
-          <PopoverTrigger
-            aria-label={page.data.user.name}
-            class="rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent shrink-0"
-          >
-            <Avatar src={page.data.user.image} fallback={page.data.user.name} size="sm" />
+          {#if viewAsPublic}<UserRound size={15} />{:else}<Globe size={15} />{/if}
+        </IconButton>
+      {/if}
+      <IconButton
+        label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+        onclick={toggleTheme}
+      >
+        {#if isDark}<Sun size={15} />{:else}<Moon size={15} />{/if}
+      </IconButton>
+      {#if shared.user}
+        <Popover>
+          <PopoverTrigger aria-label={shared.user.name} class="rounded-full">
+            <UserAvatar src={shared.user.image} name={shared.user.name} size="sm" />
           </PopoverTrigger>
-        {:else}
-          <PopoverTrigger
-            aria-label="Sign in"
-            class="flex h-8 w-8 items-center justify-center rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          >
-            <LogIn size={15} />
-          </PopoverTrigger>
-        {/if}
-        <PopoverContent side="bottom" align="end" class="w-52">
-          {#if page.data.user}
-            <div class="flex flex-col items-center gap-3 py-1">
-              <Avatar src={page.data.user.image} fallback={page.data.user.name} size="lg" />
-              <a
-                href={page.data.user.href}
-                target="_blank"
-                rel="noreferrer"
-                class="text-center hover:text-foreground"
-              >
-                <p class="text-sm font-medium">{page.data.user.name}</p>
-                <p class="text-xs text-muted-foreground truncate max-w-44">
-                  {page.data.user.email}
-                </p>
-              </a>
+          <PopoverContent side="bottom" align="end" class="w-52 justify-items-center">
+            <UserAvatar src={shared.user.image} name={shared.user.name} size="lg" />
+            <p class="font-medium">{shared.user.name}</p>
+            <Button data-variant="outline" data-size="sm" class="w-full" onclick={() => signOut()}>
+              <LogOut size={13} />Sign out
+            </Button>
+          </PopoverContent>
+        </Popover>
+      {:else}
+        <Popover>
+          <PopoverTrigger>
+            {#snippet render({ props })}
               <Button
-                variant="outline"
-                size="sm"
-                class="w-full gap-2 text-muted-foreground"
-                onclick={() => signOut()}
+                {...props}
+                data-variant="ghost"
+                data-size="icon-sm"
+                aria-label="Sign in"
+                class="text-muted-foreground hover:text-foreground"
               >
-                <LogOut size={13} />Sign out
+                <LogIn size={15} />
               </Button>
-            </div>
-          {:else}
-            <div class="flex flex-col items-center gap-3 py-1">
-              <Avatar size="lg" fallback="Guest" />
-              <p class="text-sm text-muted-foreground">Not signed in</p>
-              <Button size="sm" class="w-full gap-2" onclick={() => signIn(page.url.pathname)}>
-                Sign in with my-auth
-              </Button>
-            </div>
-          {/if}
-        </PopoverContent>
-      </Popover>
+            {/snippet}
+          </PopoverTrigger>
+          <PopoverContent side="bottom" align="end" class="w-52 justify-items-center">
+            <p class="text-muted-foreground">Not signed in</p>
+            <Button
+              data-variant="default"
+              data-size="sm"
+              class="w-full"
+              onclick={() => signIn(router.url.pathname)}
+            >
+              Sign in with my-auth
+            </Button>
+          </PopoverContent>
+        </Popover>
+      {/if}
     </div>
   </div>
 </header>

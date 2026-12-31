@@ -1,4 +1,3 @@
-/** Preloaded into the dev server: answers for Vesper and my-auth, so nothing leaves the machine. */
 const HOUR = 3_600_000;
 
 const document = (index: number, meta: object, body: string) => ({
@@ -25,7 +24,7 @@ const archive = [document(40, { archived: new Date().toISOString() }, "An archiv
 
 const { fetch } = globalThis;
 
-globalThis.fetch = async (input, init) => {
+export async function fakeFetch(input: RequestInfo | URL, init?: RequestInit) {
   const url = new URL(input instanceof Request ? input.url : input);
   if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return fetch(input, init);
   if (url.pathname === "/api/entries/documents")
@@ -37,4 +36,4 @@ globalThis.fetch = async (input, init) => {
   if (url.pathname === "/api/auth/oauth2/userinfo")
     return Response.json({ sub: "H28WOLHjZncQc43RDsdqapZN1CuP5war", name: "Yiming" });
   return new Response(`Unexpected ${url.href}`, { status: 599 });
-};
+}

@@ -1,12 +1,13 @@
 <script lang="ts">
   import { format, isSameDay } from "date-fns";
+  import { useRouter } from "@void/svelte";
   import { untrack } from "svelte";
-  import { Button } from "@my-memos/ui";
+  import { Button } from "@ui-sdk/svelte/button";
   import { Heart, Lock } from "@lucide/svelte";
   import type { Memo } from "#lib/types.ts";
   import { createMemoChanges } from "#lib/state/memo-actions.svelte.ts";
   import { apiListMemos } from "#lib/services/memos.ts";
-  import { showToast } from "#lib/state/toast.svelte.ts";
+  import { toast } from "@ui-sdk/svelte/toast";
   import { updateQuery } from "#lib/utils/index.ts";
   import MarkdownContent from "#lib/components/MarkdownContent.svelte";
   import XImportForm from "#lib/components/XImportForm.svelte";
@@ -26,6 +27,7 @@
     selectedDate,
   }: Props = $props();
 
+  const router = useRouter();
   const changes = createMemoChanges();
   let allMemos = $state(untrack(() => initialMemos));
   let cursor = $state(untrack(() => initialCursor));
@@ -65,7 +67,7 @@
           })
           .catch(() => {
             if (requestSeq !== loadRequestSeq) return;
-            showToast("error", "Failed to load more favorite memos");
+            toast.error("Failed to load more favorite memos");
           })
           .finally(() => {
             if (requestSeq !== loadRequestSeq) return;
@@ -97,7 +99,7 @@
     const next = initialTags.includes(tag)
       ? initialTags.filter((activeTag) => activeTag !== tag)
       : [...initialTags, tag];
-    updateQuery({ tags: next });
+    updateQuery(router, { tags: next });
   }
 </script>
 
@@ -106,11 +108,8 @@
     <Masthead />
 
     <div class="max-w-180 mx-auto mb-8">
-      <div class="relative inline-block">
-        <h1 class="font-serif font-semibold text-7 text-foreground leading-none">favorites</h1>
-        <span class="absolute left-0 -bottom-1.5 h-0.5 w-8 rounded-sm bg-accent"></span>
-      </div>
-      <p class="text-sm text-muted-foreground mt-4">Memos saved for quick access.</p>
+      <h1 class="text-lg leading-none">favorites</h1>
+      <p class="text-sm text-muted-foreground mt-3">Memos saved for quick access.</p>
     </div>
 
     <div class="max-w-180 mx-auto space-y-10">
@@ -173,9 +172,9 @@
                   class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-border memo-hover-actions transition-opacity"
                 >
                   <Button
-                    variant="outline"
-                    size="sm"
-                    class="gap-1.5 font-normal text-muted-foreground"
+                    data-variant="outline"
+                    data-size="sm"
+                    class="font-normal text-muted-foreground"
                     disabled={changes.isPending(memo.id, "favorite")}
                     onclick={() => changes.toggleFavorite(memo)}
                   >

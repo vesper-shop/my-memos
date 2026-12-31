@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { ISSUER, isOwner, RESOURCE } from "#lib/server/account.ts";
+import { ISSUER, isOwner, RESOURCE, type Owner } from "#lib/server/account.ts";
 
 export const PROTECTED_RESOURCE_METADATA = {
   resource: RESOURCE,
@@ -9,7 +9,7 @@ export const PROTECTED_RESOURCE_METADATA = {
   resource_name: "my memos",
 };
 
-export async function isOwnerRequest(request: Request, user: App.Locals["user"]): Promise<boolean> {
+export async function isOwnerRequest(request: Request, user: Owner | null): Promise<boolean> {
   const header = request.headers.get("authorization");
   if (!header) return user !== null;
   const token = header.match(/^Bearer (.+)$/);

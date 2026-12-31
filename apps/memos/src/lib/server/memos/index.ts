@@ -21,6 +21,7 @@ export {
   isMemoSearchWithinLimit,
   isValidMemoDate,
   memoDateSchema,
+  memoParams,
   memoSearchSchema,
 } from "./validation";
 export { MemoError, NO_MEMO_FILTERS } from "./types";

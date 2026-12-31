@@ -1,15 +1,16 @@
-import { invalidateAll } from "$app/navigation";
+import { useRouter } from "@void/svelte";
 import {
   apiDeleteMemo,
   apiUpdateMemo,
   memoSchema,
   type MemoUpdateInput,
 } from "#lib/services/memos.ts";
-import { showToast } from "#lib/state/toast.svelte.ts";
+import { toast } from "@ui-sdk/svelte/toast";
 import type { Memo, MemoVisibility } from "#lib/types.ts";
 import { z } from "zod";
 
 export function createEditActions() {
+  const router = useRouter();
   let editingId = $state<string | null>(null);
   let editContent = $state("");
   let editVisibility = $state<MemoVisibility>("private");
@@ -24,7 +25,7 @@ export function createEditActions() {
 
     const response = await fetch(`/api/memos/${memo.id}`);
     if (!response.ok) {
-      showToast("error", `Failed to load memo (${response.status})`);
+      toast.error(`Failed to load memo (${response.status})`);
       return;
     }
     const latest = z.object({ memo: memoSchema }).parse(await response.json()).memo;
@@ -57,12 +58,12 @@ export function createEditActions() {
           editingId = null;
           editContent = "";
           savedContent = "";
-          await invalidateAll();
-          showToast("success", "Memo updated");
+          await router.refresh();
+          toast.success("Memo updated");
           return true;
         },
         () => {
-          showToast("error", "Failed to update memo");
+          toast.error("Failed to update memo");
           return false;
         },
       )
@@ -97,6 +98,7 @@ export function createEditActions() {
 }
 
 export function createDeleteActions() {
+  const router = useRouter();
   let pendingDeleteId = $state<string | null>(null);
   let showDeleteDialog = $state(false);
   let isDeleting = $state(false);
@@ -118,15 +120,11 @@ export function createDeleteActions() {
       .then(async () => {
         showDeleteDialog = false;
         pendingDeleteId = null;
-        await invalidateAll();
-        showToast("success", "Memo deleted");
+        await router.refresh();
+        toast.success("Memo deleted");
       })
-      .catch((error) => {
-        showToast(
-          "error",
-          "Failed to delete memo",
-          error instanceof Error ? error.message : String(error),
-        );
+      .catch((error: Error) => {
+        toast.error("Failed to delete memo", { description: error.message });
         showDeleteDialog = false;
       })
       .finally(() => {
@@ -156,6 +154,7 @@ export function createDeleteActions() {
 type MemoChange = "pin" | "favorite" | "archive" | "restore";
 
 export function createMemoChanges() {
+  const router = useRouter();
   let pending = $state<{ id: string; change: MemoChange } | null>(null);
 
   function apply(
@@ -169,11 +168,11 @@ export function createMemoChanges() {
     pending = { id, change };
     apiUpdateMemo(id, input)
       .then(async () => {
-        await invalidateAll();
-        showToast("success", success);
+        await router.refresh();
+        toast.success(success);
       })
-      .catch((error) => {
-        showToast("error", failure, error instanceof Error ? error.message : String(error));
+      .catch((error: Error) => {
+        toast.error(failure, { description: error.message });
       })
       .finally(() => {
         pending = null;
